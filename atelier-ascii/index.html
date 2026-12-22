@@ -17,10 +17,12 @@
   <div class="presets"><div id="files" class="ft"></div><span class="sep" aria-hidden="true"></span><div id="presets" class="ft"></div></div>
   <div class="view"><canvas id="cv" width="1920" height="1080"></canvas></div>
   <div class="tl" id="tl">
+    <div class="tl-size" id="tlSize" role="separator" aria-orientation="horizontal" aria-label="Hauteur de la timeline" aria-controls="tlBody" tabindex="0" title="Glisser = hauteur · Double-clic = hauteur automatique"></div>
     <div class="tl-head">
       <button class="tbtn pri" id="play" aria-label="Lecture / pause"></button>
       <span class="tc" id="tc">00:00</span>
       <button class="tbtn" id="tlPropsB" aria-label="Propriétés de la timeline" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+      <button class="tbtn" id="tlHideB" aria-controls="tlBody"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="tl-props" id="tlPanel" hidden>
         <h3>Propriétés de la timeline</h3>
         <div id="g-tdur"></div>
@@ -32,7 +34,7 @@
       <span id="tlMsg" role="status"></span>
       <span class="tl-hint" title="Raccourcis">Glisser = cadre de sélection · Double-clic sur une clé = valeur · J / K = clé préc. / suiv. · ⌘C ⌘V ⌘Z</span>
     </div>
-    <div class="tl-body">
+    <div class="tl-body" id="tlBody">
       <div class="tl-scroll" id="tlScroll"><div class="tl-left" id="tlLeft"></div>
       <div class="tl-track" id="tlTrack"><canvas id="tlc" height="110"></canvas></div></div>
       <div class="tl-ease" id="ease"></div>
