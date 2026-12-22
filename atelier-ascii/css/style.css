@@ -11,6 +11,10 @@ button,input,select{font:inherit;color:inherit}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .top h1{font-size:20px;margin:0;font-weight:600;letter-spacing:-.01em}
 .top h1 b{font-family:"IBM Plex Mono",monospace;color:var(--acc);font-weight:500}
+.proj{display:flex;gap:8px;margin-left:auto}
+@media(max-width:1200px){#hint{order:1;flex-basis:100%}}
+.presets{flex:none}
+.proj .btn:disabled,.proj .btn:has(input:disabled){opacity:.5;cursor:wait}
 .view{flex:1 1 0;position:relative;min-height:180px;border-radius:14px;background:repeating-conic-gradient(light-dark(#e8e2da,#222125) 0 25%,transparent 0 50%) 0 0/18px 18px;overflow:hidden}
 #cv{position:absolute;inset:0;margin:auto;max-width:calc(100% - 16px);max-height:calc(100% - 16px);box-shadow:0 10px 40px #0002}
 .tl{background:var(--panel);border:1px solid var(--line);border-radius:14px}

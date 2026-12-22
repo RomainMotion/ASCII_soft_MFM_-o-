@@ -229,6 +229,7 @@ slider('g-tdur','dur','Durée',.5,30,.1,1,'s',false);
 seg('g-fmt',Object.keys(FMT).map(k=>[k,k]),()=>S.fmt,k=>S.fmt=k);
 // couleurs : sélecteur, hexa, pastilles éditables
 let PALS=(()=>{try{const o=JSON.parse(localStorage.getItem('ascii-pal')||'null');if(o&&o.ink&&o.bg)return o}catch(e){}return{ink:[...PAL],bg:[...PAL]}})();
+const palUI=[];
 const savePal=()=>{try{localStorage.setItem('ascii-pal',JSON.stringify(PALS))}catch(e){}};
 const parseHex=v=>{v=String(v).trim().replace(/^#/,'');return/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)?'#'+(v.length===3?[...v].map(c=>c+c).join(''):v).toLowerCase():null};
 function colorRow(key,label){const host=$('c-'+key);LBL[key]='Couleur';
@@ -245,7 +246,7 @@ function colorRow(key,label){const host=$('c-'+key);LBL[key]='Couleur';
    const x=document.createElement('button');x.className='sx';x.textContent='×';x.setAttribute('aria-label','Retirer '+c+' des pastilles');x.onclick=()=>{PALS[key].splice(i,1);savePal();buildSw()};
    w.append(b,x);sw.append(w)});
   const a=document.createElement('button');a.className='sadd';a.textContent='+';a.title='Ajouter la couleur actuelle aux pastilles';a.setAttribute('aria-label',a.title);a.onclick=()=>{const c=getVal(key);if(!PALS[key].includes(c)){PALS[key].push(c);savePal();buildSw()}};sw.append(a)};
- buildSw();
+ buildSw();palUI.push(buildSw);
  const sync=()=>{const c=getVal(key);ci.value=c;if(document.activeElement!==hx)hx.value=c};syncers.push(sync);(SY[key]=SY[key]||[]).push(sync)}
 colorRow('ink','Forme');colorRow('bg','Fond');
 const rampI=$('ramp');
@@ -261,9 +262,10 @@ function syncAll(){syncers.forEach(f=>f());syncSrcUI();updKB();if(typeof buildLi
 function changed(){syncAll();save();setFmt();if(typeof exUI==='function')exUI();if(!playing)seekAll(t).then(draw)}
 
 // imports
+async function prepSource(files){files=[...files];const s=await loadSource(files);if(!s)return null;await s.seek(0);if(s.alpha===undefined)s.alpha=hasAlpha(s.frame());s.files=files;return s}
 async function importTo(slot,files,after){if(!files.length)return;msg('Chargement…');
- try{const s=await loadSource(files);if(!s){msg('Aucune image trouvée.');return}
-  if(SRC[slot])SRC[slot].pause();await s.seek(0);if(s.alpha===undefined)s.alpha=hasAlpha(s.frame());SRC[slot]=s;
+ try{const s=await prepSource(files);if(!s){msg('Aucune image trouvée.');return}
+  if(SRC[slot])SRC[slot].pause();SRC[slot]=s;
   if(s.dur>0&&slot==='sign'||s.dur>0&&!(SRC.sign&&SRC.sign.dur))S.dur=Math.round(s.dur*10)/10||S.dur;
   after&&after(s);msg('');changed()}catch(e){msg('Import impossible : '+(e.message||e))}}
 // bibliothèque de signes (IndexedDB)
@@ -283,8 +285,9 @@ async function importSign(files){files=[...files];if(!files.length)return;const 
  const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const e={id,at:Date.now(),name:files[0].name.replace(/\.[^.]+$/,'')+(files.length>1?' ('+files.length+')':''),kind:SRC.sign.kind,thumb:thumbOf(SRC.sign.frame()),files:files.map(f=>({name:f.name,type:f.type,blob:f}))};
  LIBSRC[id]=SRC.sign;S.signId=id;LIB.unshift(e);buildLib();save();try{await idb.put(e)}catch(err){tlMsg('Bibliothèque non enregistrée dans ce navigateur')}}
+const libSrc=async e=>LIBSRC[e.id]=LIBSRC[e.id]||await prepSource(e.files.map(f=>new File([f.blob],f.name,{type:f.type})));
 async function libUse(id,quiet){const e=LIB.find(x=>x.id===id);if(!e)return false;let s=LIBSRC[id];
- if(!s){try{if(!quiet)msg('Chargement…');s=await loadSource(e.files.map(f=>new File([f.blob],f.name,{type:f.type})));await s.seek(0);if(s.alpha===undefined)s.alpha=hasAlpha(s.frame());LIBSRC[id]=s;msg('')}catch(err){msg('Signe illisible : '+(err.message||err));return false}}
+ if(!s){try{if(!quiet)msg('Chargement…');s=await libSrc(e);msg('')}catch(err){msg('Signe illisible : '+(err.message||err));return false}}
  if(SRC.sign&&SRC.sign!==s)SRC.sign.pause();SRC.sign=s;S.signId=id;S.shape='image';if(!quiet&&s.dur>0)S.dur=Math.round(s.dur*10)/10||S.dur;
  buildLib();changed();return true}
 async function libDel(id){LIB=LIB.filter(e=>e.id!==id);buildLib();try{await idb.del(id)}catch(e){}}
@@ -295,7 +298,7 @@ $('fFG').onchange=e=>{importTo('fg',e.target.files,()=>tab('FG'));e.target.value
 $('rBG').onclick=()=>{SRC.bg&&SRC.bg.pause();SRC.bg=null;if(S.bgMode==='photo')S.bgMode='color';changed()};
 $('rFG').onclick=()=>{SRC.fg&&SRC.fg.pause();SRC.fg=null;changed()};
 // glisser-déposer sur la scène = signe
-const view=document.querySelector('.view');view.ondragover=e=>e.preventDefault();view.ondrop=e=>{e.preventDefault();importSign(e.dataTransfer.files)};
+const view=document.querySelector('.view');view.ondragover=e=>e.preventDefault();view.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files;if(f.length===1&&/\.atelier$/i.test(f[0].name))openProject(f[0]);else importSign(f)};
 
 // scène
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -313,6 +316,8 @@ async function goTo(tt){t=cl(tt,0,1);if(playing)setPlay(false);await seekAll(t);
 const typing=e=>/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range'&&e.target.type!=='checkbox';
 addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey,k=e.key.toLowerCase();
  if(e.key==='Escape'&&!$('kpop').hidden){closePop();return}
+ if(mod&&!e.shiftKey&&!e.altKey&&k==='s'){e.preventDefault();saveProject();return}
+ if(mod&&!e.shiftKey&&!e.altKey&&k==='o'){e.preventDefault();$('fProj').click();return}
  if(typing(e))return;
  if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
  if(mod&&k==='y'){e.preventDefault();redo();return}
@@ -599,6 +604,70 @@ $('e-go').onclick=()=>job(async()=>{
 $('xPng').onclick=()=>job(async()=>{const c=off();await frameAt(c.getContext('2d'),c,t);const b=await new Promise(r=>c.toBlob(r,'image/png'));await give(baseName()+'.png',b)});
 $('xTxt').onclick=()=>job(async()=>{const c=off();await give(baseName()+'.txt',await frameAt(c.getContext('2d'),c,t,true))});
 $('xCopy').onclick=async()=>{const c=off();const txt=render(c.getContext('2d'),c.width,c.height,ES(t),t,true,SRC);try{await navigator.clipboard.writeText(txt);msg('Texte copié.')}catch(e){msg('Copie refusée par le navigateur.')}};
+
+// projet : tous les fichiers, signes, BG et FG dans un seul .atelier (zip : projet.json + médias)
+const PROJ_V=1,ID_RE=/^[\w-]{1,40}$/;
+const pjMsg=m=>{msg(m);tlMsg(m)};
+let pjBusy=false;
+async function pjRun(fn){if(pjBusy||busy)return;pjBusy=true;$('pSave').disabled=$('fProj').disabled=true;
+ try{await fn()}catch(e){pjMsg('Projet : '+(e.message||e))}
+ pjBusy=false;$('pSave').disabled=$('fProj').disabled=false}
+const saveProject=()=>pjRun(async()=>{if(!window.JSZip)throw new Error('bibliothèque zip non chargée');
+ document.activeElement&&document.activeElement.blur();pjMsg('Enregistrement du projet…');
+ const z=new JSZip(),media=new Map(),signs=[];let n=0;
+ const addFiles=async list=>{const out=[];for(const f of list){const b=f.blob||f,path=`medias/${n++}`;
+   let data;try{data=await b.arrayBuffer()}catch(e){throw new Error(`« ${f.name} » est illisible (déplacé ou modifié ?), réimporte-le puis recommence`)}
+   z.file(path,data);out.push({name:f.name,type:f.type||b.type||'',path})}return out};
+ const srcRef=async s=>{if(!s||!s.files)return null;if(!media.has(s))media.set(s,await addFiles(s.files));return media.get(s)};
+ for(const e of LIB)signs.push({id:e.id,at:e.at,name:e.name,kind:e.kind,thumb:e.thumb,files:await addFiles(e.files)});
+ const files=[];
+ for(const f of FILES){const g=f.src.sign,id=f.s.signId;
+  // signe encore utilisé mais retiré de la bibliothèque
+  if(g&&g.files&&id&&!signs.some(e=>e.id===id))signs.push({id,at:Date.now(),name:g.files[0].name.replace(/\.[^.]+$/,''),kind:g.kind,thumb:thumbOf(g.frame()),files:await addFiles(g.files)});
+  files.push({name:f.name,s:f.s,bg:await srcRef(f.src.bg),fg:await srcRef(f.src.fg)})}
+ z.file('projet.json',JSON.stringify({app:'atelier-ascii',version:PROJ_V,date:new Date().toISOString(),fps:EX.fps,current:cur.k==='file'?cur.i:0,palettes:PALS,files,signs}));
+ const name=(FILES[cur.k==='file'?cur.i:0].name.replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'projet')+'.atelier';
+ give(name,await z.generateAsync({type:'blob',mimeType:'application/octet-stream'}));pjMsg('Projet enregistré : '+name)});
+// ne garde d'un état lu dans un fichier que des valeurs connues et du bon type
+function cleanS(o){const s=mkS(),num=v=>typeof v==='number'&&isFinite(v);o=o&&typeof o==='object'?o:{};
+ for(const k in DEF){const v=o[k];if(k==='keys'||k==='anims'||k==='layers')continue;
+  if(COLK.has(k)){const c=parseHex(v);if(c)s[k]=c}else if(typeof DEF[k]==='number'?num(v):typeof v==='string')s[k]=v}
+ const A=o.anims||{};s.anims={};ANIMS.forEach(([k])=>{if(A[k])s.anims[k]=true});
+ const L=o.layers||{};LAYERS.forEach(([k])=>{if(L[k])s.layers[k]={off:!!L[k].off,solo:!!L[k].solo}});
+ for(const k of Object.values(PROPS).flat()){const a=o.keys&&o.keys[k];if(!Array.isArray(a))continue;
+  const r=a.filter(x=>x&&num(x.t)).map(x=>({t:x.t,v:COLK.has(k)?parseHex(x.v):num(x.v)?x.v:null,e:x.e==='hold'?'hold':Array.isArray(x.e)&&x.e.length===4&&x.e.every(num)?[...x.e]:null})).filter(x=>x.v!==null).sort((p,q)=>p.t-q.t);
+  if(r.length)s.keys[k]=r}
+ if(!FMT[s.fmt])s.fmt=DEF.fmt;if(!SH.some(([k])=>k===s.shape))s.shape=DEF.shape;if(!MODES.some(([k])=>k===s.mode))s.mode=DEF.mode;
+ if(!['color','transparent','photo'].includes(s.bgMode))s.bgMode='color';
+ s.dur=cl(s.dur,.1,600);s.fs=cl(s.fs,4,200);s.lh=cl(s.lh,.5,10);s.srcFps=cl(s.srcFps,1,120);
+ if(ID_RE.test(o.signId||''))s.signId=o.signId;return s}
+const openProject=file=>pjRun(async()=>{pjMsg('Ouverture du projet…');let z,p;
+ try{z=await JSZip.loadAsync(file);p=JSON.parse(await z.file('projet.json').async('string'))}catch(e){throw new Error('ce fichier n\'est pas un projet de l\'atelier')}
+ if(p.app!=='atelier-ascii'||!Array.isArray(p.files)||!p.files.length)throw new Error('ce fichier n\'est pas un projet de l\'atelier');
+ if(p.version>PROJ_V)throw new Error('projet créé avec une version plus récente de l\'atelier, recharge la page');
+ const bad=[],seen=new Map();
+ const read=async list=>{const out=[];for(const f of list||[]){const e=z.file(String(f.path));if(!e)throw new Error('média manquant');out.push(new File([await e.async('arraybuffer')],String(f.name),{type:String(f.type||'')}))}return out};
+ const src=async(list,label)=>{if(!Array.isArray(list)||!list.length)return null;const k=list.map(f=>f.path).join();
+  if(!seen.has(k)){let s=null;try{s=await prepSource(await read(list))}catch(e){}if(!s)bad.push(label);seen.set(k,s)}return seen.get(k)};
+ for(const e of Array.isArray(p.signs)?p.signs:[]){if(!e||!ID_RE.test(e.id||'')||LIB.some(x=>x.id===e.id))continue;
+  try{const fs=await read(e.files);if(!fs.length)continue;
+   const n={id:e.id,at:+e.at||Date.now(),name:String(e.name),kind:String(e.kind||'image'),thumb:/^data:image\/png;base64,/.test(e.thumb)?e.thumb:'',files:fs.map(f=>({name:f.name,type:f.type,blob:f}))};
+   LIB.push(n);try{await idb.put(n)}catch(err){bad.push('bibliothèque non gardée dans ce navigateur')}}catch(err){bad.push('signe '+e.name)}}
+ LIB.sort((x,y)=>(y.at||0)-(x.at||0));
+ const add=[];
+ for(const f of p.files){const s=cleanS(f&&f.s),so=noSrc(),nm=String(f&&f.name||'Projet').slice(0,80);let name=nm,i=2;
+  while([...FILES,...add].some(x=>x.name===name))name=`${nm} (${i++})`;
+  so.bg=await src(f.bg,'fond de '+nm);so.fg=await src(f.fg,'FG de '+nm);
+  if(s.shape==='image'){const e=LIB.find(x=>x.id===s.signId);try{so.sign=e?await libSrc(e):null}catch(err){}if(!so.sign){s.shape='losange';bad.push('signe de '+nm)}}
+  if(!so.bg&&s.bgMode==='photo')s.bgMode='color';
+  add.push({name,s,src:so})}
+ ['ink','bg'].forEach(k=>{const a=p.palettes&&p.palettes[k];if(Array.isArray(a))a.map(parseHex).forEach(c=>{if(c&&!PAL.includes(c)&&!PALS[k].includes(c))PALS[k].push(c)})});savePal();palUI.forEach(f=>f());
+ if([24,25,30,50,60].includes(p.fps)){EX.fps=p.fps;saveEX()}
+ const base=FILES.length;FILES.push(...add);buildFiles();buildLib();persistFiles();
+ activate('file',base+(Number.isInteger(p.current)&&add[p.current]?p.current:0));
+ pjMsg(`Projet ouvert : ${add.length} fichier${add.length>1?'s':''} ajouté${add.length>1?'s':''}`+(bad.length?' — non chargé : '+[...new Set(bad)].join(', '):''))});
+$('pSave').onclick=saveProject;
+$('fProj').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openProject(f)};
 
 FILES.forEach(f=>{if(f.s.shape==='image'&&!f.s.signId)f.s.shape='losange';if(f.s.bgMode==='photo')f.s.bgMode='color'});
 buildPresets();buildFiles();buildRows();easeUI();resetHist();toolsUI();setPlay(true);

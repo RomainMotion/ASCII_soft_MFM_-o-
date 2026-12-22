@@ -9,6 +9,7 @@ Un outil web pour créer des images et des animations ASCII à partir de signes 
 - **Signes** : losange, cercle, carré, croix, astérisque, ou un signe importé (image, vidéo, GIF, séquence PNG, Lottie `.json`), gardé dans une bibliothèque.
 - **Réglages** : forme, position, dégradé de densité, caractères, couleurs, fond (BG) et surcouche (FG).
 - **Timeline** : calques, images clés, courbes d'easing, copier-coller, inversion et aller-retour.
+- **Projets** : tous les fichiers, signes, BG et FG enregistrés dans un seul fichier `.atelier`, à rouvrir sur n'importe quel ordinateur.
 - **Exports** en 1080p ou 4K : MP4, WebM, WebP animé, séquence PNG (.zip), image PNG et texte.
 
 ## Lancer l'atelier
@@ -37,6 +38,7 @@ Dans le dépôt GitHub : **Settings → Pages → Deploy from a branch**, puis b
 | J / K | Image clé précédente / suivante |
 | ⌘C, ⌘X, ⌘V, ⌘A | Copier, couper, coller, tout sélectionner (images clés) |
 | ⌘Z / ⇧⌘Z | Annuler / rétablir |
+| ⌘S / ⌘O | Enregistrer le projet / ouvrir un projet |
 | F9 | Easing entrée-sortie |
 | Suppr | Supprimer les images clés |
 
@@ -58,7 +60,8 @@ docs/           aperçu du README
 
 - L'export MP4 et WebM utilise WebCodecs. Chrome et Edge sont conseillés ; les formats disponibles dépendent du navigateur et de l'ordinateur.
 - L'export vidéo demande une page en `https://`, en `localhost` ou ouverte directement depuis le disque.
-- Les fichiers, réglages et signes importés restent dans le navigateur (localStorage et IndexedDB). Ils ne passent pas d'une adresse à une autre, ni d'un ordinateur à un autre.
+- Les fichiers, réglages et signes importés restent dans le navigateur (localStorage et IndexedDB). Ils ne passent pas d'une adresse à une autre, ni d'un ordinateur à un autre : pour ça, ou pour une sauvegarde, utilise « Enregistrer le projet ».
+- Un fichier `.atelier` est un zip : `projet.json` et les médias importés. L'ouvrir ajoute ses fichiers à ceux déjà présents, sans rien remplacer.
 
 ## Bibliothèques et polices
 
