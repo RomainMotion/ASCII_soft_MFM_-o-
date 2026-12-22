@@ -1,6 +1,6 @@
 {
 const $=id=>document.getElementById(id);
-const DEF={shape:'losange',mode:'trou',size:.9,round:.35,thick:.2,posX:0,posY:0,soft:.12,asym:.85,angle:45,rot:0,fs:17,lh:1.06,ramp:' .:-=+*#%@',ink:'#9d7cf5',bg:'#fff5ec',inkA:1,bgA:1,bgMode:'color',photoK:0,bgS:1,grain:.04,key:'auto',srcFps:30,fgA:1,fgS:1,fgX:0,fgY:0,anims:{sweep:true},dur:4,fmt:'16:9',keys:{},layers:{}};
+const DEF={shape:'losange',mode:'trou',size:.9,round:.35,thick:.2,posX:0,posY:0,soft:.12,asym:.85,angle:45,rot:0,fs:17,lh:1.06,ramp:' .:-=+*#%@',ink:'#9d7cf5',bg:'#fff5ec',inkA:1,bgA:1,bgMode:'color',photoK:0,bgS:1,grain:.04,key:'auto',srcFps:30,fgA:1,fgS:1,fgX:0,fgY:0,fgC:0,anims:{sweep:true},dur:4,fmt:'16:9',keys:{},layers:{}};
 const PRESETS=[
  {name:'Trou',s:{mode:'trou'}},
  {name:'Anneau',s:{mode:'anneau',thick:.26,soft:.14}},
@@ -159,7 +159,7 @@ function render(ctx,W,H,s,t,wantText,src={}){
   if(lines)lines.push(line.replace(/\s+$/,''));
  }
  ctx.globalAlpha=1;
- if(src.fg&&V.fg){ctx.globalAlpha=cl(s.fgA);fitDraw(ctx,src.fg.frame(),W,H,false,s.fgS,0,s.fgX*md,-s.fgY*md);ctx.globalAlpha=1}
+ if(src.fg&&V.fg){ctx.globalAlpha=cl(s.fgA);fitDraw(ctx,src.fg.frame(),W,H,!!s.fgC,s.fgS,0,s.fgX*md,-s.fgY*md);ctx.globalAlpha=1}
  return lines?lines.join('\n'):null;
 }
 
@@ -257,7 +257,7 @@ const tab=w=>{$('tBG').classList.toggle('on',w==='BG');$('tFG').classList.toggle
 $('tBG').onclick=()=>tab('BG');$('tFG').onclick=()=>tab('FG');
 function syncSrcUI(){$('i-sign').textContent=SRC.sign?info(SRC.sign):'';$('g-signsrc').hidden=!SRC.sign;$('g-fps').hidden=!(SRC.sign&&SRC.sign.fixed);
  $('i-bg').textContent=SRC.bg?info(SRC.bg):'';$('rBG').hidden=!SRC.bg;$('g-photo').hidden=!SRC.bg;
- $('i-fg').textContent=SRC.fg?info(SRC.fg):'Rien en surcouche';$('rFG').hidden=!SRC.fg;$('g-fg').hidden=!SRC.fg}
+ $('i-fg').textContent=SRC.fg?info(SRC.fg):'Rien en surcouche';$('rFG').hidden=!SRC.fg;$('g-fg').hidden=!SRC.fg;cutUI()}
 function syncAll(){syncers.forEach(f=>f());syncSrcUI();updKB();if(typeof buildLib==='function'&&LIB.length)$('lib').querySelectorAll('.li>button:first-child').forEach((b,i)=>b.classList.toggle('on',S.shape==='image'&&LIB[i]&&S.signId===LIB[i].id))}
 function changed(){syncAll();save();setFmt();if(typeof exUI==='function')exUI();if(!playing)seekAll(t).then(draw)}
 
@@ -294,9 +294,35 @@ async function libDel(id){LIB=LIB.filter(e=>e.id!==id);buildLib();try{await idb.
 function restoreSign(){if(S.shape==='image'&&!SRC.sign){if(S.signId&&LIB.some(e=>e.id===S.signId))libUse(S.signId,true);else if(LIB.length===0||!S.signId){}}}
 $('fSign').onchange=e=>{importSign(e.target.files);e.target.value=''};
 $('fBG').onchange=e=>{importTo('bg',e.target.files,()=>{S.bgMode='photo'});e.target.value=''};
-$('fFG').onchange=e=>{importTo('fg',e.target.files,()=>tab('FG'));e.target.value=''};
+$('fFG').onchange=e=>{importTo('fg',e.target.files,()=>{S.fgC=0;tab('FG')});e.target.value=''};
 $('rBG').onclick=()=>{SRC.bg&&SRC.bg.pause();SRC.bg=null;if(S.bgMode==='photo')S.bgMode='color';changed()};
 $('rFG').onclick=()=>{SRC.fg&&SRC.fg.pause();SRC.fg=null;changed()};
+// séparer le sujet du fond (js/detourage.js) : le sujet détouré est gardé avec l'image (s.cut)
+let cutJob=null;
+const cutErr=new WeakMap(),CUT_STEP={engine:()=>'Préparation…',model:r=>`Téléchargement du modèle ${r.p} %`,run:r=>r.gpu?'Détourage…':'Détourage… (environ 10 s ou plus)'};
+async function cutStart(s){if(cutJob)return;const job=cutJob={s,label:'Préparation…'};cutErr.delete(s);cutUI();
+ try{const c=await Detourage.run(s.frame(),r=>{job.label=CUT_STEP[r.step](r);cutUI()}),png=async c=>{const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)throw new Error('image trop grande');return new File([b],s.files[0].name.replace(/\.[^.]+$/,'')+' - sujet.png',{type:'image/png'})};
+  s.cutSign=await png(cutCrop(c));s.cut=await png(c)}
+ catch(e){if(!e.cancel)cutErr.set(s,'Détourage impossible : '+(e.message||e))}
+ cutJob=null;cutUI()}
+// recadre sur le sujet, pour qu'il remplisse la scène quand il sert de signe
+function cutCrop(c){const n=256,k=document.createElement('canvas');k.width=k.height=n;const x=k.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,n,n);const d=x.getImageData(0,0,n,n).data;
+ let x0=n,y0=n,x1=-1,y1=-1;for(let i=0;i<n*n;i++)if(d[i*4+3]>96){const u=i%n,v=(i-u)/n;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}if(x1<0)return c;
+ const X=Math.floor(Math.max(0,x0-2)/n*c.width),Y=Math.floor(Math.max(0,y0-2)/n*c.height),w=Math.ceil(Math.min(n,x1+3)/n*c.width)-X,h=Math.ceil(Math.min(n,y1+3)/n*c.height)-Y;
+ const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(c,-X,-Y);return o}
+const CUT_DO=[
+ ['Sujet en ASCII','La silhouette du sujet devient le signe, sans son fond',async s=>{const before=SRC.sign;await importSign([s.cutSign]);if(SRC.sign!==before&&S.key!=='auto'){S.key='auto';changed()}}],
+ ['Photo derrière, sujet devant','L’ASCII passe entre la photo et son sujet',async s=>{const cut=s.cut,files=s.files;
+  await importTo('bg',files,n=>{n.cut=cut;n.cutSign=s.cutSign;S.bgMode='photo'});await importTo('fg',[cut],()=>{S.fgC=1;S.fgS=S.bgS;S.fgX=S.fgY=0})}],
+ ['Sujet seul devant','Le sujet passe devant l’ASCII, sans la photo derrière',async s=>{const cut=s.cut,bg=SRC.bg===s;
+  await importTo('fg',[cut],()=>{S.fgC=bg?1:0;S.fgS=bg?S.bgS:1;S.fgX=S.fgY=0;if(bg&&S.bgMode==='photo')S.bgMode='color'})}]];
+function cutUI(){document.querySelectorAll('.cut').forEach(el=>{const s=SRC[el.dataset.slot],on=!!s&&s.kind==='image'&&!s.alpha&&!!s.files,job=on&&cutJob&&cutJob.s===s?cutJob:null;
+ const st=!on?'':job?'job'+job.label:s.cut?'cut':'go'+!!cutJob+(cutErr.get(s)||'');if(el._s===s&&el._st===st)return;el._s=s;el._st=st;el.innerHTML='';if(!on)return;
+ const btn=(t,title,fn)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.title=title;b.onclick=fn;return b};
+ const note=t=>{const d=document.createElement('div');d.className='info';d.setAttribute('role','status');d.textContent=t;return d};
+ if(job){el.append(btn('Annuler','Arrêter le détourage',()=>Detourage.cancel()),note(job.label));return}
+ if(s.cut){const h=document.createElement('b');h.textContent='Fond séparé. Utiliser :';const g=document.createElement('div');g.className='seg';CUT_DO.forEach(([t,l,fn])=>g.append(btn(t,l,()=>fn(s))));el.append(h,g);return}
+ const b=btn('Séparer le fond','Détoure le sujet sur ton ordinateur. Le premier usage télécharge le modèle (jusqu’à 120 Mo).',()=>cutStart(s));b.disabled=!!cutJob;el.append(b);if(cutErr.get(s))el.append(note(cutErr.get(s)))})}
 // glisser-déposer sur la scène = signe
 const view=document.querySelector('.view');view.ondragover=e=>e.preventDefault();view.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files;if(f.length===1&&/\.atelier$/i.test(f[0].name))openProject(f[0]);else importSign(f)};
 
