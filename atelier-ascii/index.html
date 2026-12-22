@@ -44,7 +44,7 @@
 <aside class="side">
   <div class="grp"><h2>Signe</h2><div class="seg" id="g-shape"></div>
     <div style="margin-top:8px" class="seg"><label class="btn file">Importer signe / animation<input type="file" id="fSign" multiple accept="image/*,video/*,.json,.zip,.mov,.webm,.mp4,.gif"></label></div>
-    <div class="info" id="i-sign"></div>
+    <div class="info" id="i-sign"></div><div class="cut" data-slot="sign"></div>
     <div class="lib" id="lib" aria-label="Bibliothèque de signes"></div>
     <div id="g-signsrc" hidden><div class="seg" id="g-key" style="margin-top:6px"></div><div id="g-fps" style="margin-top:4px"></div></div></div>
   <div class="grp"><h2>Rendu</h2><div class="seg" id="g-mode"></div></div>
@@ -61,11 +61,11 @@
     <div id="pBG">
       <div class="seg" id="g-bg"></div>
       <div class="seg" style="margin-top:8px"><label class="btn file">Importer photo / vidéo<input type="file" id="fBG" multiple accept="image/*,video/*,.zip,.mov,.webm,.mp4"></label><button class="btn" id="rBG">Retirer</button></div>
-      <div class="info" id="i-bg"></div>
+      <div class="info" id="i-bg"></div><div class="cut" data-slot="bg"></div>
       <div id="g-photo" style="margin-top:4px"></div></div>
     <div id="pFG" hidden>
       <div class="seg"><label class="btn file">Importer PNG transparent<input type="file" id="fFG" multiple accept="image/*,video/*,.json,.zip,.webm,.mov"></label><button class="btn" id="rFG">Retirer</button></div>
-      <div class="info" id="i-fg">Rien en surcouche</div>
+      <div class="info" id="i-fg">Rien en surcouche</div><div class="cut" data-slot="fg"></div>
       <div id="g-fg" style="margin-top:4px"></div></div></div>
   <div class="grp"><h2>Animation <span style="font-weight:400">(cumulables)</span></h2><div class="seg" id="g-anim"></div></div>
   <div class="grp"><h2>Format</h2><div class="seg" id="g-fmt"></div></div>
@@ -89,6 +89,7 @@
 </main>
 <div id="kpop" class="kpop" hidden role="dialog" aria-label="Valeur de l'image clé"></div>
 <script src="vendor/jszip.min.js"></script>
+<script src="js/detourage.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -8,6 +8,7 @@ Un outil web pour créer des images et des animations ASCII à partir de signes 
 
 - **Signes** : losange, cercle, carré, croix, astérisque, ou un signe importé (image, vidéo, GIF, séquence PNG, Lottie `.json`), gardé dans une bibliothèque.
 - **Réglages** : forme, position, dégradé de densité, caractères, couleurs, fond (BG) et surcouche (FG).
+- **Séparer le fond** : détoure le sujet d'une image fixe importée (signe, BG ou FG), pour en faire un signe ou placer l'ASCII entre la photo et son sujet.
 - **Timeline** : calques, images clés, courbes d'easing, copier-coller, inversion et aller-retour. Sa hauteur se règle en glissant la poignée du haut (double-clic : hauteur automatique), et elle peut se masquer.
 - **Projets** : tous les fichiers, signes, BG et FG enregistrés dans un seul fichier `.atelier`, à rouvrir sur n'importe quel ordinateur.
 - **Exports** en 1080p ou 4K : MP4, WebM, WebP animé, séquence PNG (.zip), image PNG et texte.
@@ -52,6 +53,7 @@ index.html      structure de la page
 css/style.css   styles de l'interface
 css/fonts.css   déclaration des polices
 js/app.js       tout le code de l'atelier (rendu, timeline, imports, exports)
+js/detourage.js séparation du sujet et du fond
 vendor/         bibliothèques tierces
 fonts/          IBM Plex Mono et Figtree
 docs/           aperçu du README
@@ -61,6 +63,7 @@ docs/           aperçu du README
 
 - L'export MP4 et WebM utilise WebCodecs. Chrome et Edge sont conseillés ; les formats disponibles dépendent du navigateur et de l'ordinateur.
 - L'export vidéo demande une page en `https://`, en `localhost` ou ouverte directement depuis le disque.
+- **Séparer le fond** se fait sur l'ordinateur : l'image n'est envoyée nulle part. Le premier usage demande une connexion, pour télécharger le moteur (29 Mo, jsDelivr) et le modèle (88 Mo avec carte graphique, 44 Mo sans, Hugging Face). Sans carte graphique compatible, compter une dizaine de secondes par image.
 - Les fichiers, réglages et signes importés restent dans le navigateur (localStorage et IndexedDB). Ils ne passent pas d'une adresse à une autre, ni d'un ordinateur à un autre : pour ça, ou pour une sauvegarde, utilise « Enregistrer le projet ».
 - Un fichier `.atelier` est un zip : `projet.json` et les médias importés. L'ouvrir ajoute ses fichiers à ceux déjà présents, sans rien remplacer.
 
@@ -72,6 +75,8 @@ docs/           aperçu du README
 | [lottie-web](https://github.com/airbnb/lottie-web) | 5.12.2 | MIT |
 | [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) | 5.2.2 | MIT |
 | [webm-muxer](https://github.com/Vanilagy/webm-muxer) | 5.1.4 | MIT |
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (téléchargé à l'usage) | 1.31.1 | MIT |
+| [ormbg](https://huggingface.co/onnx-community/ormbg-ONNX) (modèle, téléchargé à l'usage) | | Apache 2.0 |
 | IBM Plex Mono, Figtree | | SIL OFL 1.1 |
 
 Les textes des licences sont dans `vendor/` et `fonts/`.
