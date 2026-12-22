@@ -9,10 +9,14 @@ button,input,select{font:inherit;color:inherit}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
 .stage{display:flex;flex-direction:column;gap:12px;padding:16px;height:100vh;min-height:700px}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.top h1{font-size:20px;margin:0;font-weight:600;letter-spacing:-.01em}
-.top h1 b{font-family:"IBM Plex Mono",monospace;color:var(--acc);font-weight:500}
+.top h1{margin:0;line-height:0;flex:none;max-width:100%}
+.logo{height:36px;width:auto;max-width:100%}
+.lg-v{fill:#a37dff}.lg-w{fill:#fff}.lg-i{fill:light-dark(#1e282d,#efeae4)}
+.lg-t{font-family:"Clash Display",Figtree,sans-serif;font-size:60px;fill:light-dark(#000,#fff)}
+.lg-b{font-weight:700}.lg-m{font-weight:500}.lg-l{font-weight:200}
+#hint{flex:1 1 200px}
 .proj{display:flex;gap:8px;margin-left:auto}
-@media(max-width:1200px){#hint{order:1;flex-basis:100%}}
+@media(max-width:1200px){#hint{order:1;flex-basis:100%}.logo{height:29px}}
 .presets{flex:none}
 .proj .btn:disabled,.proj .btn:has(input:disabled){opacity:.5;cursor:wait}
 .view{flex:1 1 0;position:relative;min-height:180px;border-radius:14px;background:repeating-conic-gradient(light-dark(#e8e2da,#222125) 0 25%,transparent 0 50%) 0 0/18px 18px;overflow:hidden}
