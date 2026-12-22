@@ -8,7 +8,7 @@ Un outil web pour créer des images et des animations ASCII à partir de signes 
 
 - **Signes** : losange, cercle, carré, croix, astérisque, ou un signe importé (image, vidéo, GIF, séquence PNG, Lottie `.json`), gardé dans une bibliothèque.
 - **Réglages** : forme, position, dégradé de densité, caractères, couleurs, fond (BG) et surcouche (FG).
-- **Timeline** : calques, images clés, courbes d'easing, copier-coller, inversion et aller-retour.
+- **Timeline** : calques, images clés, courbes d'easing, copier-coller, inversion et aller-retour. Sa hauteur se règle en glissant la poignée du haut (double-clic : hauteur automatique), et elle peut se masquer.
 - **Exports** en 1080p ou 4K : MP4, WebM, WebP animé, séquence PNG (.zip), image PNG et texte.
 
 ## Lancer l'atelier
@@ -37,6 +37,7 @@ Dans le dépôt GitHub : **Settings → Pages → Deploy from a branch**, puis b
 | J / K | Image clé précédente / suivante |
 | ⌘C, ⌘X, ⌘V, ⌘A | Copier, couper, coller, tout sélectionner (images clés) |
 | ⌘Z / ⇧⌘Z | Annuler / rétablir |
+| H | Masquer / afficher la timeline |
 | F9 | Easing entrée-sortie |
 | Suppr | Supprimer les images clés |
 

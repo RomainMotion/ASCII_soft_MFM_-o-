@@ -322,6 +322,7 @@ addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey,k=e.key.toLowerCas
  if(mod&&k==='a'){e.preventDefault();selectAll();return}
  if(mod)return;
  if(k==='j'||k==='k'){e.preventDefault();jumpKey(k==='k'?1:-1);return}
+ if(k==='h'){e.preventDefault();hideTL(!TLP.hide);return}
  if(e.code==='Space'){e.preventDefault();setPlay(!playing)}
  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(e.target.type==='range')return;e.preventDefault();const st=(e.shiftKey?10:1)/fpsT()/S.dur;goTo(snapT((t+(e.key==='ArrowRight'?st:-st))*S.dur)/S.dur)}
  else if(e.key==='Home'||e.key==='End'){e.preventDefault();goTo(e.key==='Home'?0:1)}
@@ -473,6 +474,27 @@ function drawCurve(){const svg=$('ezc');if(!svg)return;const sg=segs();let e=sg.
   const mv=m=>{const p=svg.createSVGPoint();p.x=m.clientX;p.y=m.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());const v=Array.isArray(sg[0].k.e)?[...sg[0].k.e]:[0,0,1,1];
    v[h*2]=+cl(q.x/100).toFixed(3);v[h*2+1]=+cl((100-q.y)/100,-.5,1.5).toFixed(3);segs().forEach(s=>s.k.e=[...v]);drawCurve();const n=$('ease').querySelectorAll('.nums input');v.forEach((x,i)=>n[i]&&(n[i].value=x));drawTL();if(!playing)draw()};
   const up=()=>{svg.removeEventListener('pointermove',mv);svg.removeEventListener('pointerup',up);save();easeUI()};svg.addEventListener('pointermove',mv);svg.addEventListener('pointerup',up)}}
+// hauteur et masquage de la timeline
+const TLMIN=90,tlEl=$('tl'),tlBody=$('tlBody'),tlSize=$('tlSize');
+// hauteur maximale : l'aperçu garde toujours sa hauteur minimale
+const tlMax=()=>{const v=document.querySelector('.view');return Math.max(TLMIN,Math.floor(tlBody.offsetHeight+v.offsetHeight-parseFloat(getComputedStyle(v).minHeight)))};
+function applyTL(){const sized=TLP.h>0;tlEl.classList.toggle('closed',!!TLP.hide);tlEl.classList.toggle('sized',sized);
+ if(sized&&!TLP.hide){tlEl.style.setProperty('--tl-h',TLMIN+'px');tlEl.style.setProperty('--tl-h',cl(TLP.h,TLMIN,tlMax())+'px')}
+ const b=$('tlHideB');b.title=(TLP.hide?'Afficher':'Masquer')+' la timeline (H)';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',String(!TLP.hide));
+ tlSize.setAttribute('aria-valuemin',0);tlSize.setAttribute('aria-valuemax',tlMax());tlSize.setAttribute('aria-valuenow',tlBody.offsetHeight)}
+// la sélection est vidée au masquage : Suppr ne doit pas effacer des clés invisibles
+function hideTL(v){if(v&&SEL.length){SEL=[];easeUI();toolsUI();drawTL()}TLP.hide=v;applyTL();saveTLP()}
+// sous la moitié du minimum, la timeline se masque ; en remontant, elle réapparaît
+function resizeTL(h){if(h<TLMIN/2){if(!TLP.hide)hideTL(true);return}TLP.hide=false;TLP.h=Math.round(cl(h,TLMIN,tlMax()));applyTL()}
+$('tlHideB').onclick=()=>hideTL(!TLP.hide);
+tlSize.onpointerdown=e=>{if(e.button)return;const y=e.clientY,h=tlBody.offsetHeight,h0=TLP.h;let moved=false;tlSize.setPointerCapture(e.pointerId);tlSize.classList.add('drag');
+ tlSize.onpointermove=m=>{if(!moved&&Math.abs(m.clientY-y)<3)return;moved=true;resizeTL(h+y-m.clientY)};
+ tlSize.onlostpointercapture=()=>{tlSize.onpointermove=tlSize.onlostpointercapture=null;tlSize.classList.remove('drag');if(TLP.hide)TLP.h=h0;saveTLP()}};
+tlSize.ondblclick=()=>{TLP.h=0;hideTL(false)};
+tlSize.onkeydown=e=>{const d=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(!d)return;e.preventDefault();
+ if(TLP.hide){if(d>0)hideTL(false);return}
+ const h=tlBody.offsetHeight;if(d<0&&h<=TLMIN)hideTL(true);else{resizeTL(Math.max(TLMIN,h+d*(e.shiftKey?60:20)));saveTLP()}};
+addEventListener('resize',applyTL);applyTL();
 // propriétés de la timeline
 $('tlPropsB').onclick=()=>{const p=$('tlPanel');p.hidden=!p.hidden;$('tlPropsB').setAttribute('aria-expanded',String(!p.hidden))};
 document.addEventListener('pointerdown',e=>{const p=$('tlPanel');if(!p.hidden&&!p.contains(e.target)&&!$('tlPropsB').contains(e.target)){p.hidden=true;$('tlPropsB').setAttribute('aria-expanded','false')}});
