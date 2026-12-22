@@ -1,0 +1,73 @@
+# Atelier ASCII
+
+Un outil web pour créer des images et des animations ASCII à partir de signes graphiques simples, pour des vidéos, des pages web et des apps.
+
+![Aperçu de l'atelier](docs/apercu.png)
+
+## Fonctions
+
+- **Signes** : losange, cercle, carré, croix, astérisque, ou un signe importé (image, vidéo, GIF, séquence PNG, Lottie `.json`), gardé dans une bibliothèque.
+- **Réglages** : forme, position, dégradé de densité, caractères, couleurs, fond (BG) et surcouche (FG).
+- **Timeline** : calques, images clés, courbes d'easing, copier-coller, inversion et aller-retour.
+- **Exports** en 1080p ou 4K : MP4, WebM, WebP animé, séquence PNG (.zip), image PNG et texte.
+
+## Lancer l'atelier
+
+Il n'y a rien à installer ni à compiler : ouvre `index.html` dans Chrome ou Edge.
+
+Pour passer par un serveur local :
+
+```sh
+python3 -m http.server 8000
+```
+
+puis ouvre <http://localhost:8000>.
+
+## Mettre en ligne avec GitHub Pages
+
+Dans le dépôt GitHub : **Settings → Pages → Deploy from a branch**, puis branche `main` et dossier `/ (root)`.
+
+## Raccourcis
+
+| Touche | Action |
+| --- | --- |
+| Espace | Lecture / pause |
+| ← / → | Image précédente / suivante (Maj : 10 images) |
+| Début / Fin | Aller au début / à la fin |
+| J / K | Image clé précédente / suivante |
+| ⌘C, ⌘X, ⌘V, ⌘A | Copier, couper, coller, tout sélectionner (images clés) |
+| ⌘Z / ⇧⌘Z | Annuler / rétablir |
+| F9 | Easing entrée-sortie |
+| Suppr | Supprimer les images clés |
+
+Sous Windows et Linux, remplace ⌘ par Ctrl.
+
+## Organisation
+
+```
+index.html      structure de la page
+css/style.css   styles de l'interface
+css/fonts.css   déclaration des polices
+js/app.js       tout le code de l'atelier (rendu, timeline, imports, exports)
+vendor/         bibliothèques tierces
+fonts/          IBM Plex Mono et Figtree
+docs/           aperçu du README
+```
+
+## À savoir
+
+- L'export MP4 et WebM utilise WebCodecs. Chrome et Edge sont conseillés ; les formats disponibles dépendent du navigateur et de l'ordinateur.
+- L'export vidéo demande une page en `https://`, en `localhost` ou ouverte directement depuis le disque.
+- Les fichiers, réglages et signes importés restent dans le navigateur (localStorage et IndexedDB). Ils ne passent pas d'une adresse à une autre, ni d'un ordinateur à un autre.
+
+## Bibliothèques et polices
+
+| Élément | Version | Licence |
+| --- | --- | --- |
+| [JSZip](https://github.com/Stuk/jszip) | 3.10.1 | MIT ou GPLv3 |
+| [lottie-web](https://github.com/airbnb/lottie-web) | 5.12.2 | MIT |
+| [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) | 5.2.2 | MIT |
+| [webm-muxer](https://github.com/Vanilagy/webm-muxer) | 5.1.4 | MIT |
+| IBM Plex Mono, Figtree | | SIL OFL 1.1 |
+
+Les textes des licences sont dans `vendor/` et `fonts/`.

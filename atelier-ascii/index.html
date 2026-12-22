@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier ASCII</title>
+<meta name="description" content="Outil de création d'ASCII art animé à partir de signes graphiques simples : losange, cercle, carré, croix, astérisque, image, vidéo, séquence PNG, GIF ou animation Lottie importés. On règle la forme, la position, le dégradé de densité, les caractères, les couleurs, un fond (BG) et une surcouche (FG), puis on exporte en PNG, séquence PNG, vidéo ou texte. Interface façon logiciel de motion design avec une grande scène centrale et un panneau de réglages.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="app">
+<section class="stage">
+  <div class="top"><h1>Atelier <b>.:=*#@</b></h1><span id="hint" style="color:var(--mute);font-size:13px"></span></div>
+  <div class="presets"><div id="files" class="ft"></div><span class="sep" aria-hidden="true"></span><div id="presets" class="ft"></div></div>
+  <div class="view"><canvas id="cv" width="1920" height="1080"></canvas></div>
+  <div class="tl" id="tl">
+    <div class="tl-head">
+      <button class="tbtn pri" id="play" aria-label="Lecture / pause"></button>
+      <span class="tc" id="tc">00:00</span>
+      <button class="tbtn" id="tlPropsB" aria-label="Propriétés de la timeline" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+      <div class="tl-props" id="tlPanel" hidden>
+        <h3>Propriétés de la timeline</h3>
+        <div id="g-tdur"></div>
+        <div class="row" style="grid-template-columns:104px minmax(0,1fr)"><label for="tl-fps">Cadence</label><select id="tl-fps"><option value="24">24 i/s</option><option value="25">25 i/s</option><option value="30">30 i/s</option><option value="50">50 i/s</option><option value="60">60 i/s</option></select></div>
+        <label class="chk"><input type="checkbox" id="tl-snap"> Caler les images clés sur les images</label>
+        <label class="chk"><input type="checkbox" id="tl-loop"> Lecture en boucle</label>
+      </div>
+      <div class="tools" id="tools"></div>
+      <span id="tlMsg" role="status"></span>
+      <span class="tl-hint" title="Raccourcis">Glisser = cadre de sélection · Double-clic sur une clé = valeur · J / K = clé préc. / suiv. · ⌘C ⌘V ⌘Z</span>
+    </div>
+    <div class="tl-body">
+      <div class="tl-scroll" id="tlScroll"><div class="tl-left" id="tlLeft"></div>
+      <div class="tl-track" id="tlTrack"><canvas id="tlc" height="110"></canvas></div></div>
+      <div class="tl-ease" id="ease"></div>
+    </div>
+  </div>
+</section>
+<aside class="side">
+  <div class="grp"><h2>Signe</h2><div class="seg" id="g-shape"></div>
+    <div style="margin-top:8px" class="seg"><label class="btn file">Importer signe / animation<input type="file" id="fSign" multiple accept="image/*,video/*,.json,.zip,.mov,.webm,.mp4,.gif"></label></div>
+    <div class="info" id="i-sign"></div>
+    <div class="lib" id="lib" aria-label="Bibliothèque de signes"></div>
+    <div id="g-signsrc" hidden><div class="seg" id="g-key" style="margin-top:6px"></div><div id="g-fps" style="margin-top:4px"></div></div></div>
+  <div class="grp"><h2>Rendu</h2><div class="seg" id="g-mode"></div></div>
+  <div class="grp"><h2>Forme &amp; position</h2><div id="g-form"></div></div>
+  <div class="grp"><h2>Dégradé</h2><div id="g-grad"></div></div>
+  <div class="grp"><h2>Caractères</h2><div class="seg" id="g-ramp"></div>
+    <div style="margin-top:8px"><input type="text" id="ramp" aria-label="Rampe de caractères, du vide au plein"></div>
+    <div id="g-type" style="margin-top:6px"></div></div>
+  <div class="grp"><h2>Couleurs</h2>
+    <div id="c-ink"></div><div id="g-colI" style="margin-bottom:12px"></div>
+    <div id="c-bg"></div><div id="g-colB"></div></div>
+  <div class="grp"><h2>Fond</h2>
+    <div class="tabs" role="tablist"><button id="tBG" class="on" role="tab">BG</button><button id="tFG" role="tab">FG</button></div>
+    <div id="pBG">
+      <div class="seg" id="g-bg"></div>
+      <div class="seg" style="margin-top:8px"><label class="btn file">Importer photo / vidéo<input type="file" id="fBG" multiple accept="image/*,video/*,.zip,.mov,.webm,.mp4"></label><button class="btn" id="rBG">Retirer</button></div>
+      <div class="info" id="i-bg"></div>
+      <div id="g-photo" style="margin-top:4px"></div></div>
+    <div id="pFG" hidden>
+      <div class="seg"><label class="btn file">Importer PNG transparent<input type="file" id="fFG" multiple accept="image/*,video/*,.json,.zip,.webm,.mov"></label><button class="btn" id="rFG">Retirer</button></div>
+      <div class="info" id="i-fg">Rien en surcouche</div>
+      <div id="g-fg" style="margin-top:4px"></div></div></div>
+  <div class="grp"><h2>Animation <span style="font-weight:400">(cumulables)</span></h2><div class="seg" id="g-anim"></div></div>
+  <div class="grp"><h2>Format</h2><div class="seg" id="g-fmt"></div></div>
+  <div class="grp ex"><h2>Exporter</h2>
+    <div class="lbl">Qualité</div><div class="pill" id="e-q"></div>
+    <details id="e-adv"><summary>Avancé</summary>
+      <div class="lbl">Format</div><div class="pill" id="e-fmt"></div>
+      <div class="lbl">Cadence</div><select id="e-fps" aria-label="Cadence d'images"><option value="24">24 i/s</option><option value="25">25 i/s</option><option value="30">30 i/s</option><option value="50">50 i/s</option><option value="60">60 i/s</option></select>
+      <div class="lbl">CRF</div><input type="number" id="e-crf" min="0" max="51" placeholder="Auto" aria-label="CRF">
+      <p class="help">0 à 51. Plus bas = plus de détail, fichier plus lourd. Vide = la qualité décide ; 12 garde bien le grain des caractères.</p>
+      <label class="chk" id="e-alphaW"><input type="checkbox" id="e-alpha"> Fond transparent (WebM, WebP)</label>
+      <div class="lbl">Répétitions de la boucle</div><input type="number" id="e-loops" min="1" max="20" value="1" aria-label="Répétitions">
+    </details>
+    <div class="lbl">Nom du fichier</div><input type="text" id="e-name" placeholder="ascii-losange-trou" aria-label="Nom du fichier">
+    <div class="sum" id="e-sum"></div>
+    <button class="render" id="e-go">Rendre</button>
+    <div class="prog" id="e-prog" hidden><div><i id="e-bar"></i></div><span id="e-pt"></span><button class="btn" id="e-stop">Annuler</button></div>
+    <div class="seg" style="margin-top:10px"><button class="btn" id="xPng">Image fixe PNG</button><button class="btn" id="xTxt">Texte .txt</button><button class="btn" id="xCopy">Copier le texte</button></div>
+    <div id="msg"></div></div>
+</aside>
+</main>
+<div id="kpop" class="kpop" hidden role="dialog" aria-label="Valeur de l'image clé"></div>
+<script src="vendor/jszip.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
