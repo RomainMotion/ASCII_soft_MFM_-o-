@@ -10,10 +10,8 @@ button,input,select{font:inherit;color:inherit}
 .stage{display:flex;flex-direction:column;gap:12px;padding:16px;height:100vh;min-height:700px}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .top h1{margin:0;line-height:0;flex:none;max-width:100%}
-.logo{height:36px;width:auto;max-width:100%}
+.logo{fill:light-dark(#000,#fff);height:36px;width:auto;max-width:100%}
 .lg-v{fill:#a37dff}.lg-w{fill:#fff}.lg-i{fill:light-dark(#1e282d,#efeae4)}
-.lg-t{font-family:"Clash Display",Figtree,sans-serif;font-size:60px;fill:light-dark(#000,#fff)}
-.lg-b{font-weight:700}.lg-m{font-weight:500}.lg-l{font-weight:200}
 #hint{flex:1 1 200px}
 .proj{display:flex;gap:8px;margin-left:auto}
 @media(max-width:1200px){#hint{order:1;flex-basis:100%}.logo{height:29px}}
