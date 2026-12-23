@@ -1,6 +1,6 @@
 {
 const $=id=>document.getElementById(id);
-const DEF={shape:'losange',mode:'trou',size:.9,round:.35,thick:.2,posX:0,posY:0,soft:.12,asym:.85,angle:45,rot:0,fs:17,lh:1.06,ramp:' .:-=+*#%@',ink:'#9d7cf5',bg:'#fff5ec',inkA:1,bgA:1,bgMode:'color',photoK:0,bgS:1,grain:.04,key:'auto',srcFps:30,fgA:1,fgS:1,fgX:0,fgY:0,fgC:0,anims:{sweep:true},dur:4,fmt:'16:9',keys:{},layers:{}};
+const DEF={shape:'losange',mode:'trou',size:.9,round:.35,thick:.2,posX:0,posY:0,soft:.12,asym:.85,angle:45,rot:0,fs:17,lh:1.06,ramp:' .:-=+*#%@',ink:'#9d7cf5',bg:'#fff5ec',inkA:1,bgA:1,bgMode:'color',bgKey:'auto',photoK:0,bgS:1,grain:.04,key:'auto',srcFps:30,fgA:1,fgS:1,fgX:0,fgY:0,fgC:0,anims:{sweep:true},dur:4,fmt:'16:9',keys:{},layers:{}};
 const PRESETS=[
  {name:'Trou',s:{mode:'trou'}},
  {name:'Anneau',s:{mode:'anneau',thick:.26,soft:.14}},
@@ -91,7 +91,7 @@ const seekAll=t=>Promise.all(allSrc().map(s=>s.seek(srcTime(s,t))));
 function info(s){return s?`${s.kind}${s.n?' · '+s.n+' img':''}${s.dur?' · '+s.dur.toFixed(2)+'s':''}${s.alpha?' · alpha':''}`:''}
 
 // ---------- images clés ----------
-const LAYERS=[['fg','FG'],['forme','Forme'],['fond','Fond']];
+const LAYERS=[['fg','Sujet'],['forme','Forme'],['fond','Fond']];
 const PROPS={fg:['fgA','fgS','fgX','fgY'],forme:['size','round','thick','rot','posX','posY','soft','asym','angle','grain','fs','lh','inkA','ink'],fond:['bg','bgA','bgS','photoK']};
 const LBL={ink:'Couleur',bg:'Couleur'},COLK=new Set(['ink','bg']);
 const EASES=[['lin','Linéaire',null],['in','Entrée',[.42,0,1,1]],['out','Sortie',[0,0,.58,1]],['inout','Entrée-sortie',[.42,0,.58,1]],['fort','Fort',[.85,0,.15,1]],['doux','Doux',[.25,.1,.25,1]],['back','Rebond',[.34,1.56,.64,1]],['hold','Maintien','hold']];
@@ -116,16 +116,14 @@ function sampler(im,W,H,blur,sc,ang,ox,oy,key,md){
  return(u,v)=>{const i=(cl(Math.floor(v/H*h),0,h-1)*w+cl(Math.floor(u/W*w),0,w-1))*4,a=d[i+3]/255,l=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255;return key==='alpha'?a:key==='clair'?a*l:a*(1-l)}}
 // rendu « Nuances » : les tons de l'image donnent directement la densité des signes
 const lumHex=h=>{const[a,b,c]=hex2rgb(h);return(a*.299+b*.587+c*.114)/255};
-function toneS(im,W,H,sc,ang,ox,oy,key,s,still){
- const w=Math.max(8,Math.round(W/4)),h=Math.max(8,Math.round(H/4)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});fitDraw(x,im,w,h,false,sc,ang,ox/4,oy/4);const d=x.getImageData(0,0,w,h).data;
+function toneS(im,W,H,sc,ang,ox,oy,key,s,still,cover=false){
+ const w=Math.max(8,Math.round(W/4)),h=Math.max(8,Math.round(H/4)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});fitDraw(x,im,w,h,cover,sc,ang,ox/4,oy/4);const d=x.getImageData(0,0,w,h).data;
  const L=new Float32Array(w*h),hist=new Uint32Array(256);let n=0;for(let i=0;i<w*h;i++){L[i]=(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114)/255;if(d[i*4+3]>200){hist[Math.min(255,L[i]*255|0)]++;n++}}
  // contraste étiré sur les tons de l'image (fixe seulement : une vidéo scintillerait)
  let lo=0,hi=1;if(still&&n){let a=0,i=0;while(i<255&&(a+=hist[i])<n*.01)i++;lo=i/255;a=0;i=255;while(i>0&&(a+=hist[i])<n*.01)i--;hi=i/255;if(hi-lo<.1){lo=0;hi=1}}
  // auto : l'encre dessine les ombres si elle est plus foncée que le fond, sinon les lumières
  const clair=key==='clair'||key==='auto'&&lumHex(s.ink)>lumHex(s.bg);
  return(u,v)=>{const i=cl(Math.floor(v/H*h),0,h-1)*w+cl(Math.floor(u/W*w),0,w-1),a=d[i*4+3]/255;if(key==='alpha'||!a)return a;const t=cl((L[i]-lo)/(hi-lo));return a*(.08+.92*(clair?t:1-t))}}
-// photo (tons intermédiaires nombreux) ou dessin / logo ?
-function isPhoto(im){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.drawImage(im,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let n=0,m=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;n++;const l=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255;if(l>.12&&l<.88)m++}return n>0&&m/n>.3}
 function lumS(im,W,H,sc){const w=Math.round(W/4),h=Math.round(H/4);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});fitDraw(x,im,w,h,true,sc);const d=x.getImageData(0,0,w,h).data;return(u,v)=>{const i=(cl(Math.floor(v/H*h),0,h-1)*w+cl(Math.floor(u/W*w),0,w-1))*4;return(d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255}}
 
 function render(ctx,W,H,s,t,wantText,src={}){
@@ -146,9 +144,11 @@ function render(ctx,W,H,s,t,wantText,src={}){
  if(s.shape==='image'&&src.sign&&s.mode==='nuances')tone=toneS(src.sign.frame(),W,H,size,ro,s.posX*md,-s.posY*md,s.key,s,!src.sign.dur);
  else if(s.shape==='image'&&src.sign){const sg=src.sign,key=s.key==='auto'?(sg.alpha?'alpha':'sombre'):s.key;mask=sampler(sg.frame(),W,H,blurB,size,ro,s.posX*md,-s.posY*md,key,md)}
  const lum=(bgIm&&s.photoK>0)?lumS(bgIm,W,H,s.bgS):null;
- ctx.fillStyle=s.ink;ctx.globalAlpha=cl(s.inkA);
+ // fond converti en ASCII : même grille que le motif, qui densifie l'image sans la cacher
+ const back=s.bgMode==='ascii'&&src.bg&&bA>0?toneS(src.bg.frame(),W,H,s.bgS,0,0,0,s.bgKey,s,!src.bg.dur,true):null,inkA=cl(s.inkA);
+ ctx.fillStyle=s.ink;ctx.globalAlpha=inkA;
  const fe=.006,lines=wantText?[]:null;
- for(let r=0;r<rows&&(V.forme||lines);r++){
+ for(let r=0;r<rows&&(V.forme||lines||back);r++){
   let line='';
   for(let c=0;c<cols;c++){
    const px=(c+.5)*cw,py=(r+.5)*ch,x=(px-W/2)/md-s.posX,y=-(py-H/2)/md-s.posY;
@@ -165,8 +165,10 @@ function render(ctx,W,H,s,t,wantText,src={}){
    if(A.flicker)v*=.72+.28*Math.sin(2*Math.PI*(t*2+h));
    if(A.reveal)v*=ss(h*.75,h*.75+.25,rev);
    if(lum)v*=1-s.photoK+s.photoK*cl((1-lum(px,py))*1.6);
-   const i=Math.round(cl(v)*(n-1)),chr=ramp[i];
-   if(chr!==' '&&V.forme)ctx.fillText(chr,c*cw,r*ch);
+   v=cl(v);let own=V.forme;
+   if(back){const b=back(px,py);if(V.forme){own=v>.5;v=b*.5*(1-v)+v*(.35+.65*b)}else v=b}
+   const i=Math.round(v*(n-1)),chr=ramp[i];
+   if(chr!==' '&&(own||back)){if(back)ctx.globalAlpha=own?inkA:bA;ctx.fillText(chr,c*cw,r*ch)}
    if(lines)line+=chr;
   }
   if(lines)lines.push(line.replace(/\s+$/,''));
@@ -211,7 +213,7 @@ function slider(host,key,label,min,max,step,dec=2,unit='',anim=true){const d=doc
  const commit=()=>{const v=parseFloat(String(o.value).replace(',','.'));if(isFinite(v)){setVal(key,fix(v));changed()}o.value=(+getVal(key)).toFixed(dec)};
  o.onchange=commit;o.onkeydown=e=>{if(e.key==='Enter'){commit();o.blur()}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const st=step*(e.shiftKey?10:1)*(e.key==='ArrowUp'?1:-1);setVal(key,fix(+(getVal(key)+st).toFixed(4)));o.value=(+getVal(key)).toFixed(dec);changed()}};
  o.onfocus=()=>o.select();syncers.push(sync);(SY[key]=SY[key]||[]).push(sync)}
-seg('g-shape',SH,()=>S.shape,k=>{if(k==='image'&&!SRC.sign){const id=S.signId&&LIB.some(e=>e.id===S.signId)?S.signId:LIB[0]&&LIB[0].id;if(id)libUse(id);else $('fSign').click();return false}if(k!=='image'&&S.mode==='nuances')S.mode='trou';S.shape=k});
+seg('g-shape',SH,()=>S.shape,k=>{if(k==='image'&&!SRC.sign){const id=S.signId&&LIB.some(e=>e.id===S.signId)?S.signId:LIB[0]&&LIB[0].id;if(id)libUse(id);return false}if(k!=='image'&&S.mode==='nuances')S.mode='trou';S.shape=k});
 seg('g-key',[['auto','Auto'],['alpha','Alpha'],['sombre','Sombre = plein'],['clair','Clair = plein']],()=>S.key,k=>S.key=k);
 slider('g-fps','srcFps','Cadence src',6,60,1,0,'i/s',false);
 seg('g-mode',MODES,()=>S.mode,k=>S.mode=k);
@@ -230,7 +232,9 @@ slider('g-type','fs','Corps',6,100,1,0,'px');
 slider('g-type','lh','Interligne',.8,5,.01,2);
 slider('g-colI','inkA','Opacité forme',0,1,.01,2);
 slider('g-colB','bgA','Opacité fond',0,1,.01,2);
-seg('g-bg',[['color','Couleur'],['transparent','Transparent'],['photo','Photo / vidéo']],()=>S.bgMode,k=>{if(k==='photo'&&!SRC.bg){$('fBG').click();return false}S.bgMode=k});
+let bgWant='photo'; // mode voulu quand on choisit Image ou ASCII avant d'avoir une image
+seg('g-bg',[['photo','Image'],['ascii','ASCII'],['color','Remplir'],['transparent','Transparent']],()=>S.bgMode,k=>{if((k==='photo'||k==='ascii')&&!SRC.bg){bgWant=k;$('fBG').click();return false}S.bgMode=k});
+$('bgKey').onchange=e=>{S.bgKey=e.target.value;changed()};syncers.push(()=>{$('bgKey').value=S.bgKey;$('g-fill').hidden=S.bgMode!=='color';$('g-akey').hidden=S.bgMode!=='ascii'});
 slider('g-photo','bgS','Échelle',.5,3,.01,2);
 slider('g-photo','photoK','Lien photo',0,1,.01,2);
 slider('g-fg','fgA','Opacité',0,1,.01,2);
@@ -256,21 +260,23 @@ function colorRow(key,label){const host=$('c-'+key);LBL[key]='Couleur';
  hx.oninput=()=>{const c=parseHex(hx.value);if(c&&hx.value.replace('#','').length===6)set(c)};hx.onchange=commit;hx.onkeydown=e=>{if(e.key==='Enter'){commit();hx.blur()}};hx.onfocus=()=>hx.select();
  const buildSw=()=>{sw.innerHTML='';PALS[key].forEach((c,i)=>{const w=document.createElement('span');w.className='swi';
    const b=document.createElement('button');b.className='sc';b.style.background=c;b.title=c;b.setAttribute('aria-label','Appliquer '+c);b.onclick=()=>set(c);
-   const x=document.createElement('button');x.className='sx';x.textContent='×';x.setAttribute('aria-label','Retirer '+c+' des pastilles');x.onclick=()=>{PALS[key].splice(i,1);savePal();buildSw()};
+   const x=document.createElement('button');x.className='sx';x.textContent='×';x.setAttribute('aria-label','Retirer '+c+' des pastilles');x.onclick=()=>{PALS[key].splice(i,1);savePal();palUI.forEach(f=>f())};
    w.append(b,x);sw.append(w)});
-  const a=document.createElement('button');a.className='sadd';a.textContent='+';a.title='Ajouter la couleur actuelle aux pastilles';a.setAttribute('aria-label',a.title);a.onclick=()=>{const c=getVal(key);if(!PALS[key].includes(c)){PALS[key].push(c);savePal();buildSw()}};sw.append(a)};
+  const a=document.createElement('button');a.className='sadd';a.textContent='+';a.title='Ajouter la couleur actuelle aux pastilles';a.setAttribute('aria-label',a.title);a.onclick=()=>{const c=getVal(key);if(!PALS[key].includes(c)){PALS[key].push(c);savePal();palUI.forEach(f=>f())}};sw.append(a)};
  buildSw();palUI.push(buildSw);
  const sync=()=>{const c=getVal(key);ci.value=c;if(document.activeElement!==hx)hx.value=c};syncers.push(sync);(SY[key]=SY[key]||[]).push(sync)}
 colorRow('ink','Forme');colorRow('bg','Fond');
+// remplissage du fond : seulement les couleurs de la palette
+function buildFill(){const el=$('g-fill');el.innerHTML='';PALS.bg.forEach(c=>{const b=document.createElement('button');b.className='sc';b.style.background=c;b.dataset.c=c;b.title=c;b.setAttribute('aria-label','Remplir avec '+c);b.onclick=()=>{setVal('bg',c);changed()};const w=document.createElement('span');w.className='swi';w.append(b);el.append(w)});syncFill()}
+function syncFill(){const c=getVal('bg');$('g-fill').querySelectorAll('.sc').forEach(b=>{const on=b.dataset.c===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+buildFill();palUI.push(buildFill);syncers.push(syncFill);
 const rampI=$('ramp');
 syncers.push(()=>{if(document.activeElement!==rampI)rampI.value=S.ramp});
 rampI.oninput=()=>{S.ramp=rampI.value||' ';changed()};
-// onglets BG / FG
-const tab=w=>{$('tBG').classList.toggle('on',w==='BG');$('tFG').classList.toggle('on',w==='FG');$('pBG').hidden=w!=='BG';$('pFG').hidden=w!=='FG'};
-$('tBG').onclick=()=>tab('BG');$('tFG').onclick=()=>tab('FG');
-function syncSrcUI(){$('i-sign').textContent=SRC.sign?info(SRC.sign):'';$('g-signsrc').hidden=!SRC.sign;$('g-mode').lastElementChild.style.display=S.shape==='image'?'':'none';$('g-fps').hidden=!(SRC.sign&&SRC.sign.fixed);
- $('i-bg').textContent=SRC.bg?info(SRC.bg):'';$('rBG').hidden=!SRC.bg;$('g-photo').hidden=!SRC.bg;
- $('i-fg').textContent=SRC.fg?info(SRC.fg):'Rien en surcouche';$('rFG').hidden=!SRC.fg;$('g-fg').hidden=!SRC.fg;cutUI()}
+function syncSrcUI(){const im=S.shape==='image';$('lib').hidden=!im;$('g-signsrc').hidden=!im||!SRC.sign;$('g-mode').lastElementChild.style.display=im?'':'none';$('g-fps').hidden=!(SRC.sign&&SRC.sign.fixed);
+ // on n'importe plus d'image comme signe : le bouton reste pour les signes déjà en bibliothèque
+ $('g-shape').lastElementChild.style.display=im||LIB.length?'':'none';
+ $('i-fg').textContent=SRC.fg?info(SRC.fg):'Aucun sujet';$('rFG').hidden=!SRC.fg;$('g-fg').hidden=!SRC.fg;cutUI()}
 function syncAll(){syncers.forEach(f=>f());syncSrcUI();updKB();if(typeof buildLib==='function'&&LIB.length)$('lib').querySelectorAll('.li>button:first-child').forEach((b,i)=>b.classList.toggle('on',S.shape==='image'&&LIB[i]&&S.signId===LIB[i].id))}
 function changed(){syncAll();save();setFmt();if(typeof exUI==='function')exUI();if(!playing)seekAll(t).then(draw)}
 
@@ -293,51 +299,46 @@ function buildLib(){const el=$('lib');el.innerHTML='';
   const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Supprimer '+e.name+' de la bibliothèque');x.onclick=()=>libDel(e.id);d.append(b,x);
   if(e.kind&&e.kind!=='image'){const k=document.createElement('span');k.className='k';k.textContent=e.kind==='vidéo'?'vid':e.kind==='lottie'?'lottie':'anim';d.append(k)}
   el.append(d)})}
-async function importSign(files){files=[...files];if(!files.length)return;const before=SRC.sign;
- await importTo('sign',files,s=>{S.shape='image';if(!s.alpha)S.mode=isPhoto(s.frame())?'nuances':S.mode==='nuances'?'trou':S.mode});if(!SRC.sign||SRC.sign===before)return;
- const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
- const e={id,at:Date.now(),name:files[0].name.replace(/\.[^.]+$/,'')+(files.length>1?' ('+files.length+')':''),kind:SRC.sign.kind,thumb:thumbOf(SRC.sign.frame()),files:files.map(f=>({name:f.name,type:f.type,blob:f}))};
- LIBSRC[id]=SRC.sign;S.signId=id;LIB.unshift(e);buildLib();save();try{await idb.put(e)}catch(err){tlMsg('Bibliothèque non enregistrée dans ce navigateur')}}
 const libSrc=async e=>LIBSRC[e.id]=LIBSRC[e.id]||await prepSource(e.files.map(f=>new File([f.blob],f.name,{type:f.type})));
 async function libUse(id,quiet){const e=LIB.find(x=>x.id===id);if(!e)return false;let s=LIBSRC[id];
  if(!s){try{if(!quiet)msg('Chargement…');s=await libSrc(e);msg('')}catch(err){msg('Signe illisible : '+(err.message||err));return false}}
  if(SRC.sign&&SRC.sign!==s)SRC.sign.pause();SRC.sign=s;S.signId=id;S.shape='image';if(!quiet&&s.dur>0)S.dur=Math.round(s.dur*10)/10||S.dur;
  buildLib();changed();return true}
-async function libDel(id){LIB=LIB.filter(e=>e.id!==id);buildLib();try{await idb.del(id)}catch(e){}}
+async function libDel(id){LIB=LIB.filter(e=>e.id!==id);buildLib();syncSrcUI();try{await idb.del(id)}catch(e){}}
 function restoreSign(){if(S.shape==='image'&&!SRC.sign){if(S.signId&&LIB.some(e=>e.id===S.signId))libUse(S.signId,true);else if(LIB.length===0||!S.signId){}}}
-$('fSign').onchange=e=>{importSign(e.target.files);e.target.value=''};
-$('fBG').onchange=e=>{importTo('bg',e.target.files,()=>{S.bgMode='photo'});e.target.value=''};
-$('fFG').onchange=e=>{importTo('fg',e.target.files,()=>{S.fgC=0;tab('FG')});e.target.value=''};
-$('rBG').onclick=()=>{SRC.bg&&SRC.bg.pause();SRC.bg=null;if(S.bgMode==='photo')S.bgMode='color';changed()};
-$('rFG').onclick=()=>{SRC.fg&&SRC.fg.pause();SRC.fg=null;changed()};
-// séparer le sujet du fond (js/detourage.js) : le sujet détouré est gardé avec l'image (s.cut)
-let cutJob=null;
-const cutErr=new WeakMap(),CUT_STEP={engine:()=>'Préparation…',model:r=>`Téléchargement du modèle ${r.p} %`,run:r=>r.gpu?'Détourage…':'Détourage… (environ 10 s ou plus)'};
-async function cutStart(s){if(cutJob)return;const job=cutJob={s,label:'Préparation…'};cutErr.delete(s);cutUI();
- try{const c=await Detourage.run(s.frame(),r=>{job.label=CUT_STEP[r.step](r);cutUI()}),png=async c=>{const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)throw new Error('image trop grande');return new File([b],s.files[0].name.replace(/\.[^.]+$/,'')+' - sujet.png',{type:'image/png'})};
-  s.cutSign=await png(cutCrop(c));s.cut=await png(c)}
- catch(e){if(!e.cancel)cutErr.set(s,'Détourage impossible : '+(e.message||e))}
- cutJob=null;cutUI()}
-// recadre sur le sujet, pour qu'il remplisse la scène quand il sert de signe
-function cutCrop(c){const n=256,k=document.createElement('canvas');k.width=k.height=n;const x=k.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,n,n);const d=x.getImageData(0,0,n,n).data;
- let x0=n,y0=n,x1=-1,y1=-1;for(let i=0;i<n*n;i++)if(d[i*4+3]>96){const u=i%n,v=(i-u)/n;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}if(x1<0)return c;
- const X=Math.floor(Math.max(0,x0-2)/n*c.width),Y=Math.floor(Math.max(0,y0-2)/n*c.height),w=Math.ceil(Math.min(n,x1+3)/n*c.width)-X,h=Math.ceil(Math.min(n,y1+3)/n*c.height)-Y;
- const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(c,-X,-Y);return o}
-const CUT_DO=[
- ['Sujet en ASCII','Le sujet seul est dessiné en ASCII, sans son fond',async s=>{const before=SRC.sign;await importSign([s.cutSign]);if(SRC.sign!==before){S.key='auto';S.mode='nuances';changed()}}],
- ['Photo derrière, sujet devant','L’ASCII passe entre la photo et son sujet',async s=>{const cut=s.cut,files=s.files;
-  await importTo('bg',files,n=>{n.cut=cut;n.cutSign=s.cutSign;S.bgMode='photo'});await importTo('fg',[cut],()=>{S.fgC=1;S.fgS=S.bgS;S.fgX=S.fgY=0})}],
- ['Sujet seul devant','Le sujet passe devant l’ASCII, sans la photo derrière',async s=>{const cut=s.cut,bg=SRC.bg===s;
-  await importTo('fg',[cut],()=>{S.fgC=bg?1:0;S.fgS=bg?S.bgS:1;S.fgX=S.fgY=0;if(bg&&S.bgMode==='photo')S.bgMode='color'})}]];
-function cutUI(){document.querySelectorAll('.cut').forEach(el=>{const s=SRC[el.dataset.slot],on=!!s&&s.kind==='image'&&!s.alpha&&!!s.files,job=on&&cutJob&&cutJob.s===s?cutJob:null;
- const st=!on?'':job?'job'+job.label:s.cut?'cut':'go'+!!cutJob+(cutErr.get(s)||'');if(el._s===s&&el._st===st)return;el._s=s;el._st=st;el.innerHTML='';if(!on)return;
- const btn=(t,title,fn)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.title=title;b.onclick=fn;return b};
- const note=t=>{const d=document.createElement('div');d.className='info';d.setAttribute('role','status');d.textContent=t;return d};
- if(job){el.append(btn('Annuler','Arrêter le détourage',()=>Detourage.cancel()),note(job.label));return}
- if(s.cut){const h=document.createElement('b');h.textContent='Fond séparé. Utiliser :';const g=document.createElement('div');g.className='seg';CUT_DO.forEach(([t,l,fn])=>g.append(btn(t,l,()=>fn(s))));el.append(h,g);return}
- const b=btn('Séparer le fond','Détoure le sujet sur ton ordinateur. Le premier usage télécharge le modèle (jusqu’à 120 Mo).',()=>cutStart(s));b.disabled=!!cutJob;el.append(b);if(cutErr.get(s))el.append(note(cutErr.get(s)))})}
-// glisser-déposer sur la scène = signe
-const view=document.querySelector('.view');view.ondragover=e=>e.preventDefault();view.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files;if(f.length===1&&/\.atelier$/i.test(f[0].name))openProject(f[0]);else importSign(f)};
+// image de fond : la photo derrière, le motif ASCII au milieu, le sujet détouré devant
+const isStill=s=>s.kind==='image',isCut=s=>!!s&&(s===SRC.bg||!!s.files&&/ - sujet\.png$/.test(s.files[0].name));
+function dropFg(){if(SRC.fg&&SRC.fg!==SRC.bg)SRC.fg.pause();SRC.fg=null}
+async function importFond(files){files=[...files];const want=bgWant;bgWant='photo';if(!files.length)return;let got=null,holder=null;
+ await importTo('bg',files,s=>{got=s;holder=SRC;if(SRC.fg)dropFg();S.bgMode=S.bgMode==='ascii'?'ascii':want;
+  // le sujet est cadré comme la photo, pour rester aligné quel que soit le format
+  S.fgC=1;S.fgS=S.bgS;S.fgX=S.fgY=0;if(isStill(s)&&s.alpha)SRC.fg=s});
+ if(got&&isStill(got)&&!got.alpha)cutStart(got,holder)}
+$('fBG').onchange=e=>{const f=[...e.target.files];e.target.value='';importFond(f)};$('fBG').oncancel=()=>{bgWant='photo'};
+$('fFG').onchange=e=>{const f=[...e.target.files];e.target.value='';if(SRC.bg)cutCancel(SRC.bg);importTo('fg',f,()=>{S.fgC=0;S.fgS=1;S.fgX=S.fgY=0})};
+$('rBG').onclick=()=>{const s=SRC.bg;if(!s)return;cutCancel(s);if(isCut(SRC.fg))dropFg();s.pause();SRC.bg=null;if(S.bgMode==='photo'||S.bgMode==='ascii')S.bgMode='color';changed()};
+$('rFG').onclick=()=>{dropFg();changed()};
+// séparation du sujet (js/detourage.js), une image à la fois ; s.job suit l'image, s.cut garde le résultat
+let cutQ=Promise.resolve(),cutNow=null;
+const CUT_STEP={engine:()=>'Préparation…',model:r=>`Téléchargement du modèle ${r.p} % (une seule fois)`,run:r=>r.gpu?'Séparation du sujet…':'Séparation du sujet… (environ 10 s ou plus)'};
+function cutStart(s,holder){if(s.job)return;s.job={label:'En attente…'};s.err='';cutUI();cutQ=cutQ.then(()=>cutRun(s,holder,s.job))}
+function cutCancel(s){if(!s.job)return;s.job=null;if(cutNow===s)Detourage.cancel();cutUI()}
+async function cutRun(s,holder,job){const live=()=>s.job===job&&holder.bg===s;
+ try{if(!job||!live())return;cutNow=s;
+  if(!s.cut){const c=await Detourage.run(s.frame(),r=>{job.label=CUT_STEP[r.step](r);cutUI()}),b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)throw new Error('image trop grande');
+   s.cut=await prepSource([new File([b],s.files[0].name.replace(/\.[^.]+$/,'')+' - sujet.png',{type:'image/png'})])}
+  if(live()){holder.fg=s.cut;s.job=null;if(SRC===holder)changed()}}
+ catch(e){if(!e.cancel)s.err='Sujet non séparé : '+(e.message||e)}
+ finally{cutNow=null;if(s.job===job)s.job=null;cutUI()}}
+function cutUI(){const s=SRC.bg;$('g-img').hidden=!s;if(!s)return;
+ if(!s.thumb)s.thumb=thumbOf(s.frame());if($('im-th').src!==s.thumb)$('im-th').src=s.thumb;
+ $('i-bg').textContent=s.files?s.files[0].name:info(s);
+ const can=isStill(s)&&!s.alpha,b=$('b-cut');
+ $('i-cut').textContent=s.job?s.job.label:s.err||(s.alpha?'Image déjà détourée':!can?'Pas de séparation pour une vidéo ou une animation':isCut(SRC.fg)?'Sujet séparé':'');
+ b.hidden=!can||!s.job&&!!SRC.fg;b.textContent=s.job?'Annuler':'Séparer le sujet';
+ b.onclick=()=>{if(s.job)cutCancel(s);else{S.fgC=1;S.fgS=S.bgS;S.fgX=S.fgY=0;cutStart(s,SRC)}}}
+// glisser-déposer sur la scène = image de fond
+const view=document.querySelector('.view');view.ondragover=e=>e.preventDefault();view.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files;if(f.length===1&&/\.atelier$/i.test(f[0].name))openProject(f[0]);else importFond(f)};
 
 // scène
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -666,7 +667,7 @@ $('xPng').onclick=()=>job(async()=>{const c=off();await frameAt(c.getContext('2d
 $('xTxt').onclick=()=>job(async()=>{const c=off();await give(baseName()+'.txt',await frameAt(c.getContext('2d'),c,t,true))});
 $('xCopy').onclick=async()=>{const c=off();const txt=render(c.getContext('2d'),c.width,c.height,ES(t),t,true,SRC);try{await navigator.clipboard.writeText(txt);msg('Texte copié.')}catch(e){msg('Copie refusée par le navigateur.')}};
 
-// projet : tous les fichiers, signes, BG et FG dans un seul .atelier (zip : projet.json + médias)
+// projet : tous les fichiers, signes, images et sujets dans un seul .atelier (zip : projet.json + médias)
 const PROJ_V=1,ID_RE=/^[\w-]{1,40}$/;
 const pjMsg=m=>{msg(m);tlMsg(m)};
 let pjBusy=false;
@@ -699,7 +700,7 @@ function cleanS(o){const s=mkS(),num=v=>typeof v==='number'&&isFinite(v);o=o&&ty
   const r=a.filter(x=>x&&num(x.t)).map(x=>({t:x.t,v:COLK.has(k)?parseHex(x.v):num(x.v)?x.v:null,e:x.e==='hold'?'hold':Array.isArray(x.e)&&x.e.length===4&&x.e.every(num)?[...x.e]:null})).filter(x=>x.v!==null).sort((p,q)=>p.t-q.t);
   if(r.length)s.keys[k]=r}
  if(!FMT[s.fmt])s.fmt=DEF.fmt;if(!SH.some(([k])=>k===s.shape))s.shape=DEF.shape;if(!MODES.some(([k])=>k===s.mode))s.mode=DEF.mode;
- if(!['color','transparent','photo'].includes(s.bgMode))s.bgMode='color';
+ if(!['color','transparent','photo','ascii'].includes(s.bgMode))s.bgMode='color';if(!['auto','clair','sombre'].includes(s.bgKey))s.bgKey='auto';
  s.dur=cl(s.dur,.1,600);s.fs=cl(s.fs,4,200);s.lh=cl(s.lh,.5,10);s.srcFps=cl(s.srcFps,1,120);
  if(ID_RE.test(o.signId||''))s.signId=o.signId;return s}
 const openProject=file=>pjRun(async()=>{pjMsg('Ouverture du projet…');let z,p;
@@ -718,9 +719,9 @@ const openProject=file=>pjRun(async()=>{pjMsg('Ouverture du projet…');let z,p;
  const add=[];
  for(const f of p.files){const s=cleanS(f&&f.s),so=noSrc(),nm=String(f&&f.name||'Projet').slice(0,80);let name=nm,i=2;
   while([...FILES,...add].some(x=>x.name===name))name=`${nm} (${i++})`;
-  so.bg=await src(f.bg,'fond de '+nm);so.fg=await src(f.fg,'FG de '+nm);
+  so.bg=await src(f.bg,'fond de '+nm);so.fg=await src(f.fg,'sujet de '+nm);
   if(s.shape==='image'){const e=LIB.find(x=>x.id===s.signId);try{so.sign=e?await libSrc(e):null}catch(err){}if(!so.sign){s.shape='losange';bad.push('signe de '+nm)}}
-  if(!so.bg&&s.bgMode==='photo')s.bgMode='color';
+  if(!so.bg&&(s.bgMode==='photo'||s.bgMode==='ascii'))s.bgMode='color';
   add.push({name,s,src:so})}
  ['ink','bg'].forEach(k=>{const a=p.palettes&&p.palettes[k];if(Array.isArray(a))a.map(parseHex).forEach(c=>{if(c&&!PAL.includes(c)&&!PALS[k].includes(c))PALS[k].push(c)})});savePal();palUI.forEach(f=>f());
  if([24,25,30,50,60].includes(p.fps)){EX.fps=p.fps;saveEX()}
@@ -730,8 +731,8 @@ const openProject=file=>pjRun(async()=>{pjMsg('Ouverture du projet…');let z,p;
 $('pSave').onclick=saveProject;
 $('fProj').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openProject(f)};
 
-FILES.forEach(f=>{if(f.s.shape==='image'&&!f.s.signId)f.s.shape='losange';if(f.s.bgMode==='photo')f.s.bgMode='color'});
+FILES.forEach(f=>{if(f.s.shape==='image'&&!f.s.signId)f.s.shape='losange';if(f.s.bgMode==='photo'||f.s.bgMode==='ascii')f.s.bgMode='color'});
 buildPresets();buildFiles();buildRows();easeUI();resetHist();toolsUI();setPlay(true);
-idb.all().then(a=>{LIB=(a||[]).sort((x,y)=>(y.at||0)-(x.at||0));buildLib();restoreSign()}).catch(()=>{});syncAll();exUI();setFmt();draw();presetThumbs();requestAnimationFrame(loop);
+idb.all().then(a=>{LIB=(a||[]).sort((x,y)=>(y.at||0)-(x.at||0));buildLib();restoreSign();syncSrcUI()}).catch(()=>{});syncAll();exUI();setFmt();draw();presetThumbs();requestAnimationFrame(loop);
 document.fonts&&document.fonts.load('500 17px "IBM Plex Mono"').then(()=>{presetThumbs();FILES.forEach((f,i)=>fileThumb(i));draw()});
 }

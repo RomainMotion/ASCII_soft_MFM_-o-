@@ -6,12 +6,12 @@ Un outil web pour créer des images et des animations ASCII à partir de signes 
 
 ## Fonctions
 
-- **Signes** : losange, cercle, carré, croix, astérisque, ou un signe importé (image, vidéo, GIF, séquence PNG, Lottie `.json`), gardé dans une bibliothèque.
-- **Réglages** : forme, position, dégradé de densité, caractères, couleurs, fond (BG) et surcouche (FG).
-- **Nuances** : une photo ou une vidéo importée comme signe est dessinée en ASCII avec ses tons, au lieu d'une simple forme.
-- **Séparer le fond** : détoure le sujet d'une image fixe importée (signe, BG ou FG), pour en faire un signe ou placer l'ASCII entre la photo et son sujet.
+- **Signes** : losange, cercle, carré, croix, astérisque. Les signes importés avec une version précédente restent utilisables dans la bibliothèque.
+- **Réglages** : forme, position, dégradé de densité, caractères et couleurs.
+- **Fond** : une image importée (ou glissée sur la scène), une couleur de la palette, ou la transparence. L'image peut aussi être convertie en ASCII.
+- **Sujet** : à l'import d'une image fixe, le sujet est séparé du fond et le motif ASCII s'intercale entre les deux. Son opacité, son échelle et sa position se règlent dans « Options ».
 - **Timeline** : calques, images clés, courbes d'easing, copier-coller, inversion et aller-retour. Sa hauteur se règle en glissant la poignée du haut (double-clic : hauteur automatique), et elle peut se masquer.
-- **Projets** : tous les fichiers, signes, BG et FG enregistrés dans un seul fichier `.atelier`, à rouvrir sur n'importe quel ordinateur.
+- **Projets** : tous les fichiers, signes, images et sujets enregistrés dans un seul fichier `.atelier`, à rouvrir sur n'importe quel ordinateur.
 - **Exports** en 1080p ou 4K : MP4, WebM, WebP animé, séquence PNG (.zip), image PNG et texte.
 
 ## Lancer l'atelier
@@ -64,7 +64,7 @@ docs/           aperçu du README
 
 - L'export MP4 et WebM utilise WebCodecs. Chrome et Edge sont conseillés ; les formats disponibles dépendent du navigateur et de l'ordinateur.
 - L'export vidéo demande une page en `https://`, en `localhost` ou ouverte directement depuis le disque.
-- **Séparer le fond** se fait sur l'ordinateur : l'image n'est envoyée nulle part. Le premier usage demande une connexion, pour télécharger le moteur (29 Mo, jsDelivr) et le modèle (88 Mo avec carte graphique, 44 Mo sans, Hugging Face). Sans carte graphique compatible, compter une dizaine de secondes par image.
+- La **séparation du sujet** se fait sur l'ordinateur : l'image n'est envoyée nulle part. Le premier usage demande une connexion, pour télécharger le moteur (29 Mo, jsDelivr) et le modèle (88 Mo avec carte graphique, 44 Mo sans, Hugging Face). Sans carte graphique compatible, compter une dizaine de secondes par image.
 - Les fichiers, réglages et signes importés restent dans le navigateur (localStorage et IndexedDB). Ils ne passent pas d'une adresse à une autre, ni d'un ordinateur à un autre : pour ça, ou pour une sauvegarde, utilise « Enregistrer le projet ».
 - Un fichier `.atelier` est un zip : `projet.json` et les médias importés. L'ouvrir ajoute ses fichiers à ceux déjà présents, sans rien remplacer.
 

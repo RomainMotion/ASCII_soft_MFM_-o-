@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atelier ASCII</title>
-<meta name="description" content="Outil de création d'ASCII art animé à partir de signes graphiques simples : losange, cercle, carré, croix, astérisque, image, vidéo, séquence PNG, GIF ou animation Lottie importés. On règle la forme, la position, le dégradé de densité, les caractères, les couleurs, un fond (BG) et une surcouche (FG), puis on exporte en PNG, séquence PNG, vidéo ou texte. Interface façon logiciel de motion design avec une grande scène centrale et un panneau de réglages.">
+<meta name="description" content="Outil de création d'ASCII art animé à partir de signes graphiques simples : losange, cercle, carré, croix, astérisque. On règle la forme, la position, le dégradé de densité, les caractères, les couleurs, un fond (image, ASCII, couleur ou transparent) et le sujet détouré devant, puis on exporte en PNG, séquence PNG, vidéo ou texte. Interface façon logiciel de motion design avec une grande scène centrale et un panneau de réglages.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
@@ -42,37 +42,47 @@
   </div>
 </section>
 <aside class="side">
+  <section class="bloc" aria-label="Signe et rendu">
   <div class="grp"><h2>Signe</h2><div class="seg" id="g-shape"></div>
-    <div style="margin-top:8px" class="seg"><label class="btn file">Importer signe / animation<input type="file" id="fSign" multiple accept="image/*,video/*,.json,.zip,.mov,.webm,.mp4,.gif"></label></div>
-    <div class="info" id="i-sign"></div><div class="cut" data-slot="sign"></div>
-    <div class="lib" id="lib" aria-label="Bibliothèque de signes"></div>
+    <div class="lib" id="lib" hidden aria-label="Bibliothèque de signes"></div>
     <div id="g-signsrc" hidden><div class="seg" id="g-key" style="margin-top:6px"></div><div id="g-fps" style="margin-top:4px"></div></div></div>
   <div class="grp"><h2>Rendu</h2><div class="seg" id="g-mode"></div></div>
+  </section>
+  <section class="bloc" aria-label="Forme, position et dégradé">
   <div class="grp"><h2>Forme &amp; position</h2><div id="g-form"></div></div>
   <div class="grp"><h2>Dégradé</h2><div id="g-grad"></div></div>
+  </section>
+  <section class="bloc" aria-label="Caractères, couleurs et animation">
   <div class="grp"><h2>Caractères</h2><div class="seg" id="g-ramp"></div>
     <div style="margin-top:8px"><input type="text" id="ramp" aria-label="Rampe de caractères, du vide au plein"></div>
     <div id="g-type" style="margin-top:6px"></div></div>
   <div class="grp"><h2>Couleurs</h2>
     <div id="c-ink"></div><div id="g-colI" style="margin-bottom:12px"></div>
     <div id="c-bg"></div><div id="g-colB"></div></div>
-  <div class="grp"><h2>Fond</h2>
-    <div class="tabs" role="tablist"><button id="tBG" class="on" role="tab">BG</button><button id="tFG" role="tab">FG</button></div>
-    <div id="pBG">
-      <div class="seg" id="g-bg"></div>
-      <div class="seg" style="margin-top:8px"><label class="btn file">Importer photo / vidéo<input type="file" id="fBG" multiple accept="image/*,video/*,.zip,.mov,.webm,.mp4"></label><button class="btn" id="rBG">Retirer</button></div>
-      <div class="info" id="i-bg"></div><div class="cut" data-slot="bg"></div>
-      <div id="g-photo" style="margin-top:4px"></div></div>
-    <div id="pFG" hidden>
-      <div class="seg"><label class="btn file">Importer PNG transparent<input type="file" id="fFG" multiple accept="image/*,video/*,.json,.zip,.webm,.mov"></label><button class="btn" id="rFG">Retirer</button></div>
-      <div class="info" id="i-fg">Rien en surcouche</div><div class="cut" data-slot="fg"></div>
-      <div id="g-fg" style="margin-top:4px"></div></div></div>
   <div class="grp"><h2>Animation <span style="font-weight:400">(cumulables)</span></h2><div class="seg" id="g-anim"></div></div>
+  </section>
+  <section class="bloc" aria-label="Fond">
+  <div class="grp"><h2>Fond</h2>
+    <label class="btn file">Importer une image<input type="file" id="fBG" multiple accept="image/*,video/*,.zip,.mov,.webm,.mp4"></label>
+    <div class="fimg" id="g-img" hidden>
+      <div class="th"><img id="im-th" alt=""><button class="x" id="rBG" title="Supprimer l'image" aria-label="Supprimer l'image">×</button></div>
+      <div><div class="info" id="i-bg"></div><div class="info" id="i-cut" role="status"></div><button class="btn" id="b-cut" hidden></button></div></div>
+    <div class="seg" id="g-bg" style="margin-top:10px"></div>
+    <div class="sws fill" id="g-fill" role="group" aria-label="Couleur de remplissage"></div>
+    <div class="frow" id="g-akey"><label for="bgKey">Conversion</label><select id="bgKey"><option value="auto">Auto</option><option value="clair">Clair = plein</option><option value="sombre">Sombre = plein</option></select></div>
+    <div id="g-photo" hidden></div>
+    <details class="opts" id="g-opts"><summary>Options</summary>
+      <div class="lbl">Sujet</div>
+      <div class="seg"><label class="btn file">Importer un PNG transparent<input type="file" id="fFG" multiple accept="image/*,video/*,.json,.zip,.webm,.mov"></label><button class="btn" id="rFG">Retirer</button></div>
+      <div class="info" id="i-fg"></div>
+      <div id="g-fg" style="margin-top:4px"></div></details></div>
+  </section>
+  <section class="bloc" aria-label="Format et export">
   <div class="grp"><h2>Format</h2><div class="seg" id="g-fmt"></div></div>
   <div class="grp ex"><h2>Exporter</h2>
     <div class="lbl">Qualité</div><div class="pill" id="e-q"></div>
     <details id="e-adv"><summary>Avancé</summary>
-      <div class="lbl">Format</div><div class="pill" id="e-fmt"></div>
+      <div class="lbl">Type de fichier</div><div class="pill" id="e-fmt"></div>
       <div class="lbl">Cadence</div><select id="e-fps" aria-label="Cadence d'images"><option value="24">24 i/s</option><option value="25">25 i/s</option><option value="30">30 i/s</option><option value="50">50 i/s</option><option value="60">60 i/s</option></select>
       <div class="lbl">CRF</div><input type="number" id="e-crf" min="0" max="51" placeholder="Auto" aria-label="CRF">
       <p class="help">0 à 51. Plus bas = plus de détail, fichier plus lourd. Vide = la qualité décide ; 12 garde bien le grain des caractères.</p>
@@ -85,6 +95,7 @@
     <div class="prog" id="e-prog" hidden><div><i id="e-bar"></i></div><span id="e-pt"></span><button class="btn" id="e-stop">Annuler</button></div>
     <div class="seg" style="margin-top:10px"><button class="btn" id="xPng">Image fixe PNG</button><button class="btn" id="xTxt">Texte .txt</button><button class="btn" id="xCopy">Copier le texte</button></div>
     <div id="msg"></div></div>
+  </section>
 </aside>
 </main>
 <div id="kpop" class="kpop" hidden role="dialog" aria-label="Valeur de l'image clé"></div>
