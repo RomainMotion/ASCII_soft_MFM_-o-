@@ -114,6 +114,18 @@ function sampler(im,W,H,blur,sc,ang,ox,oy,key,md){
  const w=Math.max(8,Math.round(W/4)),h=Math.max(8,Math.round(H/4));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
  if(blur>0)x.filter=`blur(${blur*md/4}px)`;fitDraw(x,im,w,h,false,sc,ang,ox/4,oy/4);const d=x.getImageData(0,0,w,h).data;
  return(u,v)=>{const i=(cl(Math.floor(v/H*h),0,h-1)*w+cl(Math.floor(u/W*w),0,w-1))*4,a=d[i+3]/255,l=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255;return key==='alpha'?a:key==='clair'?a*l:a*(1-l)}}
+// rendu « Nuances » : les tons de l'image donnent directement la densité des signes
+const lumHex=h=>{const[a,b,c]=hex2rgb(h);return(a*.299+b*.587+c*.114)/255};
+function toneS(im,W,H,sc,ang,ox,oy,key,s,still){
+ const w=Math.max(8,Math.round(W/4)),h=Math.max(8,Math.round(H/4)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});fitDraw(x,im,w,h,false,sc,ang,ox/4,oy/4);const d=x.getImageData(0,0,w,h).data;
+ const L=new Float32Array(w*h),hist=new Uint32Array(256);let n=0;for(let i=0;i<w*h;i++){L[i]=(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114)/255;if(d[i*4+3]>200){hist[Math.min(255,L[i]*255|0)]++;n++}}
+ // contraste étiré sur les tons de l'image (fixe seulement : une vidéo scintillerait)
+ let lo=0,hi=1;if(still&&n){let a=0,i=0;while(i<255&&(a+=hist[i])<n*.01)i++;lo=i/255;a=0;i=255;while(i>0&&(a+=hist[i])<n*.01)i--;hi=i/255;if(hi-lo<.1){lo=0;hi=1}}
+ // auto : l'encre dessine les ombres si elle est plus foncée que le fond, sinon les lumières
+ const clair=key==='clair'||key==='auto'&&lumHex(s.ink)>lumHex(s.bg);
+ return(u,v)=>{const i=cl(Math.floor(v/H*h),0,h-1)*w+cl(Math.floor(u/W*w),0,w-1),a=d[i*4+3]/255;if(key==='alpha'||!a)return a;const t=cl((L[i]-lo)/(hi-lo));return a*(.08+.92*(clair?t:1-t))}}
+// photo (tons intermédiaires nombreux) ou dessin / logo ?
+function isPhoto(im){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.drawImage(im,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let n=0,m=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;n++;const l=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255;if(l>.12&&l<.88)m++}return n>0&&m/n>.3}
 function lumS(im,W,H,sc){const w=Math.round(W/4),h=Math.round(H/4);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});fitDraw(x,im,w,h,true,sc);const d=x.getImageData(0,0,w,h).data;return(u,v)=>{const i=(cl(Math.floor(v/H*h),0,h-1)*w+cl(Math.floor(u/W*w),0,w-1))*4;return(d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255}}
 
 function render(ctx,W,H,s,t,wantText,src={}){
@@ -130,8 +142,9 @@ function render(ctx,W,H,s,t,wantText,src={}){
  const size=s.size*(A.breath?1+.1*Math.sin(T):1), mo=A.morph?.5-.5*Math.cos(T):0;
  const rev=A.reveal?ss(0,1,t<.5?t*2.2:(1-t)*2.2):1;
  const ramp=[...(s.ramp||' @')],n=ramp.length;
- let mask=null;const blurB=Math.max(.015,Math.min(s.soft,.25)*.5);
- if(s.shape==='image'&&src.sign){const sg=src.sign,key=s.key==='auto'?(sg.alpha?'alpha':'sombre'):s.key;mask=sampler(sg.frame(),W,H,blurB,size,ro,s.posX*md,-s.posY*md,key,md)}
+ let mask=null,tone=null;const blurB=Math.max(.015,Math.min(s.soft,.25)*.5);
+ if(s.shape==='image'&&src.sign&&s.mode==='nuances')tone=toneS(src.sign.frame(),W,H,size,ro,s.posX*md,-s.posY*md,s.key,s,!src.sign.dur);
+ else if(s.shape==='image'&&src.sign){const sg=src.sign,key=s.key==='auto'?(sg.alpha?'alpha':'sombre'):s.key;mask=sampler(sg.frame(),W,H,blurB,size,ro,s.posX*md,-s.posY*md,key,md)}
  const lum=(bgIm&&s.photoK>0)?lumS(bgIm,W,H,s.bgS):null;
  ctx.fillStyle=s.ink;ctx.globalAlpha=cl(s.inkA);
  const fe=.006,lines=wantText?[]:null;
@@ -141,7 +154,7 @@ function render(ctx,W,H,s,t,wantText,src={}){
    const px=(c+.5)*cw,py=(r+.5)*ch,x=(px-W/2)/md-s.posX,y=-(py-H/2)/md-s.posY;
    let v;
    const th=Math.atan2(y,x),cf=Math.max(.12,1+s.asym*Math.cos(2*(th-an))),w=Math.max(.008,s.soft*cf);
-   {let d;const[p,q]=rot(x,y,-ro);
+   if(tone)v=tone(px,py);else{let d;const[p,q]=rot(x,y,-ro);
     if(mask)d=(.5-mask(px,py))*blurB*2.6;
     else{d=sdf(s.shape,p,q,size,s.round);if(mo>0)d=d*(1-mo)+mo*(Math.hypot(p,q)-size/2)}
     if(s.mode==='anneau')d=Math.abs(d+s.thick/2)-s.thick/2;
@@ -166,7 +179,7 @@ function render(ctx,W,H,s,t,wantText,src={}){
 // ---------- UI ----------
 const ic=p=>`<svg viewBox="0 0 24 24" fill="currentColor">${p}</svg>`;
 const SH=[['losange',ic('<rect x="6" y="6" width="12" height="12" rx="3" transform="rotate(45 12 12)"/>')],['cercle',ic('<circle cx="12" cy="12" r="8"/>')],['carre',ic('<rect x="4" y="4" width="16" height="16" rx="4"/>')],['croix',ic('<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>')],['etoile',ic('<g stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g>')],['image',ic('<path d="M4 5h16v14H4zM6 17l4-5 3 3 2-2 3 4z" fill-rule="evenodd" opacity=".85"/>')]];
-const MODES=[['plein','Plein'],['anneau','Contour'],['trou','Trou']];
+const MODES=[['plein','Plein'],['anneau','Contour'],['trou','Trou'],['nuances','Nuances']];
 const RAMPS=[[' .:-=+*#%@','Classique'],[' ·•●','Points'],[' ░▒▓█','Blocs'],[' 01','Binaire'],[' .oO@','Bulles'],[' -+*✱','Astérisques']];
 const ANIMS=[['sweep','Balayage'],['rot','Rotation'],['breath','Respiration'],['morph','Morph → cercle'],['reveal','Apparition'],['flicker','Scintillement']];
 const PAL=['#9d7cf5','#ffa414','#fff5ec','#ffffff','#1b1a1d','#e94f37','#2a9d8f'];
@@ -198,7 +211,7 @@ function slider(host,key,label,min,max,step,dec=2,unit='',anim=true){const d=doc
  const commit=()=>{const v=parseFloat(String(o.value).replace(',','.'));if(isFinite(v)){setVal(key,fix(v));changed()}o.value=(+getVal(key)).toFixed(dec)};
  o.onchange=commit;o.onkeydown=e=>{if(e.key==='Enter'){commit();o.blur()}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const st=step*(e.shiftKey?10:1)*(e.key==='ArrowUp'?1:-1);setVal(key,fix(+(getVal(key)+st).toFixed(4)));o.value=(+getVal(key)).toFixed(dec);changed()}};
  o.onfocus=()=>o.select();syncers.push(sync);(SY[key]=SY[key]||[]).push(sync)}
-seg('g-shape',SH,()=>S.shape,k=>{if(k==='image'&&!SRC.sign){const id=S.signId&&LIB.some(e=>e.id===S.signId)?S.signId:LIB[0]&&LIB[0].id;if(id)libUse(id);else $('fSign').click();return false}S.shape=k});
+seg('g-shape',SH,()=>S.shape,k=>{if(k==='image'&&!SRC.sign){const id=S.signId&&LIB.some(e=>e.id===S.signId)?S.signId:LIB[0]&&LIB[0].id;if(id)libUse(id);else $('fSign').click();return false}if(k!=='image'&&S.mode==='nuances')S.mode='trou';S.shape=k});
 seg('g-key',[['auto','Auto'],['alpha','Alpha'],['sombre','Sombre = plein'],['clair','Clair = plein']],()=>S.key,k=>S.key=k);
 slider('g-fps','srcFps','Cadence src',6,60,1,0,'i/s',false);
 seg('g-mode',MODES,()=>S.mode,k=>S.mode=k);
@@ -255,7 +268,7 @@ rampI.oninput=()=>{S.ramp=rampI.value||' ';changed()};
 // onglets BG / FG
 const tab=w=>{$('tBG').classList.toggle('on',w==='BG');$('tFG').classList.toggle('on',w==='FG');$('pBG').hidden=w!=='BG';$('pFG').hidden=w!=='FG'};
 $('tBG').onclick=()=>tab('BG');$('tFG').onclick=()=>tab('FG');
-function syncSrcUI(){$('i-sign').textContent=SRC.sign?info(SRC.sign):'';$('g-signsrc').hidden=!SRC.sign;$('g-fps').hidden=!(SRC.sign&&SRC.sign.fixed);
+function syncSrcUI(){$('i-sign').textContent=SRC.sign?info(SRC.sign):'';$('g-signsrc').hidden=!SRC.sign;$('g-mode').lastElementChild.style.display=S.shape==='image'?'':'none';$('g-fps').hidden=!(SRC.sign&&SRC.sign.fixed);
  $('i-bg').textContent=SRC.bg?info(SRC.bg):'';$('rBG').hidden=!SRC.bg;$('g-photo').hidden=!SRC.bg;
  $('i-fg').textContent=SRC.fg?info(SRC.fg):'Rien en surcouche';$('rFG').hidden=!SRC.fg;$('g-fg').hidden=!SRC.fg;cutUI()}
 function syncAll(){syncers.forEach(f=>f());syncSrcUI();updKB();if(typeof buildLib==='function'&&LIB.length)$('lib').querySelectorAll('.li>button:first-child').forEach((b,i)=>b.classList.toggle('on',S.shape==='image'&&LIB[i]&&S.signId===LIB[i].id))}
@@ -281,7 +294,7 @@ function buildLib(){const el=$('lib');el.innerHTML='';
   if(e.kind&&e.kind!=='image'){const k=document.createElement('span');k.className='k';k.textContent=e.kind==='vidéo'?'vid':e.kind==='lottie'?'lottie':'anim';d.append(k)}
   el.append(d)})}
 async function importSign(files){files=[...files];if(!files.length)return;const before=SRC.sign;
- await importTo('sign',files,()=>{S.shape='image'});if(!SRC.sign||SRC.sign===before)return;
+ await importTo('sign',files,s=>{S.shape='image';if(!s.alpha)S.mode=isPhoto(s.frame())?'nuances':S.mode==='nuances'?'trou':S.mode});if(!SRC.sign||SRC.sign===before)return;
  const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const e={id,at:Date.now(),name:files[0].name.replace(/\.[^.]+$/,'')+(files.length>1?' ('+files.length+')':''),kind:SRC.sign.kind,thumb:thumbOf(SRC.sign.frame()),files:files.map(f=>({name:f.name,type:f.type,blob:f}))};
  LIBSRC[id]=SRC.sign;S.signId=id;LIB.unshift(e);buildLib();save();try{await idb.put(e)}catch(err){tlMsg('Bibliothèque non enregistrée dans ce navigateur')}}
@@ -311,7 +324,7 @@ function cutCrop(c){const n=256,k=document.createElement('canvas');k.width=k.hei
  const X=Math.floor(Math.max(0,x0-2)/n*c.width),Y=Math.floor(Math.max(0,y0-2)/n*c.height),w=Math.ceil(Math.min(n,x1+3)/n*c.width)-X,h=Math.ceil(Math.min(n,y1+3)/n*c.height)-Y;
  const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(c,-X,-Y);return o}
 const CUT_DO=[
- ['Sujet en ASCII','La silhouette du sujet devient le signe, sans son fond',async s=>{const before=SRC.sign;await importSign([s.cutSign]);if(SRC.sign!==before&&S.key!=='auto'){S.key='auto';changed()}}],
+ ['Sujet en ASCII','Le sujet seul est dessiné en ASCII, sans son fond',async s=>{const before=SRC.sign;await importSign([s.cutSign]);if(SRC.sign!==before){S.key='auto';S.mode='nuances';changed()}}],
  ['Photo derrière, sujet devant','L’ASCII passe entre la photo et son sujet',async s=>{const cut=s.cut,files=s.files;
   await importTo('bg',files,n=>{n.cut=cut;n.cutSign=s.cutSign;S.bgMode='photo'});await importTo('fg',[cut],()=>{S.fgC=1;S.fgS=S.bgS;S.fgX=S.fgY=0})}],
  ['Sujet seul devant','Le sujet passe devant l’ASCII, sans la photo derrière',async s=>{const cut=s.cut,bg=SRC.bg===s;
