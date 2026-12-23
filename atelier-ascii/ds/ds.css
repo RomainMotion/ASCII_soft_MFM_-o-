@@ -70,7 +70,7 @@ input[type=range]:focus-visible{border-radius:999px}
 input[type=checkbox]{appearance:none;flex:none;width:16px;height:16px;margin:0;border-radius:4px;background:var(--neutral);display:grid;place-items:center;cursor:pointer}
 input[type=checkbox]:hover{background:var(--neutral-hov)}
 input[type=checkbox]:checked{background:var(--bold)}
-input[type=checkbox]:checked::before{content:"";width:14px;height:14px;background:var(--text-inverse);-webkit-mask:url(icons/tick-02.svg) center/contain no-repeat;mask:url(icons/tick-02.svg) center/contain no-repeat}
+input[type=checkbox]:checked::before{content:"";width:14px;height:14px;background:var(--text-inverse);-webkit-mask:url(../icons/tick-02.svg) center/contain no-repeat;mask:url(../icons/tick-02.svg) center/contain no-repeat}
 
 /* 7. Surfaces */
 .side{background:var(--surface-subtle);border-color:var(--line)}
@@ -89,14 +89,7 @@ input[type=checkbox]:checked::before{content:"";width:14px;height:14px;backgroun
 .tl-left .ib.on{background:var(--sel);border-color:transparent;color:var(--sel-text)}
 .fimg img,.lib .li>button{border-radius:8px}
 
-/* 8. Icônes du DS, posées en masque sur les SVG existants */
-#menuB svg,#tlPropsB svg,#tlHideB svg,.tools [data-k=undo] svg,.tools [data-k=redo] svg,.tools [data-k=copy] svg,.tools [data-k=rev] svg,.tools [data-k=del] svg{background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat;width:20px;height:20px}
-#menuB svg>*,#tlPropsB svg>*,#tlHideB svg>*,.tools [data-k=undo] svg>*,.tools [data-k=redo] svg>*,.tools [data-k=copy] svg>*,.tools [data-k=rev] svg>*,.tools [data-k=del] svg>*{display:none}
-#menuB{--ico:url(icons/menu-01.svg)}#tlPropsB{--ico:url(icons/settings-01.svg)}#tlHideB{--ico:url(icons/arrow-down-01.svg)}
-.tools [data-k=undo],.tools [data-k=redo]{--ico:url(icons/undo.svg)}.tools [data-k=redo] svg{transform:scaleX(-1)}
-.tools [data-k=copy]{--ico:url(icons/copy.svg)}.tools [data-k=rev]{--ico:url(icons/arrow-left-right.svg)}.tools [data-k=del]{--ico:url(icons/delete-02.svg)}
-
-/* 9. Ajustements */
+/* 8. Ajustements */
 .orow .seg button{border-radius:999px;min-width:32px;padding:0 6px}
 #e-fmt{border-radius:20px}#e-fmt button{padding:2px 4px;font-size:12px}
-select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--text-subtle) 50%),linear-gradient(-45deg,transparent 50%,var(--text-subtle) 50%)!important;background-position:right 17px center,right 12px center!important;background-size:5px 5px!important;background-repeat:no-repeat!important;padding-right:32px!important}
+select{appearance:none;background-image:url(../icons/arrow-down-01.svg)!important;background-position:right 10px center!important;background-size:18px!important;background-repeat:no-repeat!important;padding-right:34px!important}

@@ -56,6 +56,9 @@ css/style.css   styles de l'interface
 css/fonts.css   déclaration des polices
 js/app.js       tout le code de l'atelier (rendu, timeline, imports, exports)
 js/detourage.js séparation du sujet et du fond
+js/icones.js    icônes Hugeicons de l'interface
+icons/          les trois icônes utilisées par les styles
+ds/             essai du design system Made for Med (polices non incluses)
 vendor/         bibliothèques tierces
 fonts/          IBM Plex Mono et Figtree
 docs/           aperçu du README
@@ -79,6 +82,7 @@ docs/           aperçu du README
 | [webm-muxer](https://github.com/Vanilagy/webm-muxer) | 5.1.4 | MIT |
 | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (téléchargé à l'usage) | 1.31.1 | MIT |
 | [ormbg](https://huggingface.co/onnx-community/ormbg-ONNX) (modèle, téléchargé à l'usage) | | Apache 2.0 |
+| [Hugeicons](https://hugeicons.com) (`@hugeicons/core-free-icons`) | 4.5.1 | MIT |
 | IBM Plex Mono, Figtree | | SIL OFL 1.1 |
 
 Les textes des licences sont dans `vendor/` et `fonts/`.

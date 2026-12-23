@@ -224,7 +224,7 @@ function render(ctx,W,H,s,t,wantText,src={}){
 // ---------- UI ----------
 const ic=p=>`<svg viewBox="0 0 24 24" fill="currentColor">${p}</svg>`;
 const formIc=({box:[x,y,w,h],d})=>{const m=Math.max(w,h)*1.25;return`<svg viewBox="${x+w/2-m/2} ${y+h/2-m/2} ${m} ${m}" fill="currentColor"><path d="${d}"/></svg>`};
-const SH=[['losange',ic('<rect x="6" y="6" width="12" height="12" rx="3" transform="rotate(45 12 12)"/>'),'Losange'],['cercle',ic('<circle cx="12" cy="12" r="8"/>'),'Cercle'],['carre',ic('<rect x="4" y="4" width="16" height="16" rx="4"/>'),'Carré'],['etoile',ic('<g stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g>'),'Astérisque'],...Object.entries({triangle:'Triangle',gribouillis:'Gribouillis',etoile6:'Étoile',fleur:'Fleur'}).map(([k,n])=>[k,formIc(FORMS[k]),n]),['image',ic('<path d="M4 5h16v14H4zM6 17l4-5 3 3 2-2 3 4z" fill-rule="evenodd" opacity=".85"/>'),'Forme importée']];
+const SH=[['losange',ic('<rect x="6" y="6" width="12" height="12" rx="3" transform="rotate(45 12 12)"/>'),'Losange'],['cercle',ic('<circle cx="12" cy="12" r="8"/>'),'Cercle'],['carre',ic('<rect x="4" y="4" width="16" height="16" rx="4"/>'),'Carré'],['etoile',ic('<g stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g>'),'Astérisque'],...Object.entries({triangle:'Triangle',gribouillis:'Gribouillis',etoile6:'Étoile',fleur:'Fleur'}).map(([k,n])=>[k,formIc(FORMS[k]),n]),['image',hi('image'),'Forme importée']];
 const MODES=[['plein','Plein'],['anneau','Contour'],['trou','Vide'],['nuances','Nuances']];
 const RAMPS=[[' .:-=+*#%@','Classique'],[' ·•●','Points'],[' ░▒▓█','Blocs'],[' 01','Binaire'],[' .oO@','Bulles'],[' -+*✱','Astérisques']];
 const ANIMS=[['sweep','Balayage'],['rot','Rotation'],['breath','Respiration'],['morph','Morph → cercle'],['reveal','Apparition'],['flicker','Scintillement'],['wave','Onde'],['kaleido','Kaléidoscope'],['tunnel','Tunnel'],['glitch','Glitch'],['strobe','Stroboscope']];
@@ -244,7 +244,7 @@ function toggleKey(k){S.keys=S.keys||{};const tm=nowT();
  else{const f=keyAt(k,tm);if(f){S.keys[k]=S.keys[k].filter(x=>x!==f);SEL=SEL.filter(x=>x.k!==f);if(!S.keys[k].length){S[k]=f.v;delete S.keys[k]}}else{S.keys[k].push({t:tm,v:getVal(k),e:null});sortK(k)}}
  buildRows();changed()}
 const layerOf=k=>LAYERS.find(([L])=>PROPS[L].includes(k))?.[0];
-const KSVG='<svg viewBox="0 0 16 16"><path d="M8 1.5 14.5 8 8 14.5 1.5 8z"/></svg>';
+const KSVG=hi('keyframe');
 function kbBtn(k,label){const b=document.createElement('button');b.className='kb';b.type='button';b.innerHTML=KSVG;b.title='Image clé — '+label;b.setAttribute('aria-label','Image clé '+label);b.onclick=()=>toggleKey(k);(KB[k]=KB[k]||[]).push(b);return b}
 function updKB(){for(const k in KB){const a=isAnim(k),on=a&&!!keyAt(k,nowT());KB[k].forEach(b=>{b.classList.toggle('anim',a);b.classList.toggle('on',on)})}}
 function seg(id,items,get,set,multi){const el=$(id);el.innerHTML=items.map(([k,l,n])=>`<button data-k="${k}"${n?` title="${n}" aria-label="${n}"`:''}>${l}</button>`).join('');
@@ -283,9 +283,9 @@ slider('g-grad','grain','Grain',0,.4,.01,2);
 seg('g-ramp',RAMPS,()=>S.ramp,k=>S.ramp=k);
 slider('g-type','fs','Corps',6,100,1,0,'px');
 slider('g-type','lh','Interligne',.8,5,.01,2);
-origin('lhO',[['haut','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v2H3zM6 7h4v13H6zM14 7h4v8h-4z"/></svg>','Interligne depuis le haut'],['centre','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11h3V5h4v6h4V8h4v3h3v2h-3v3h-4v-3h-4v6H6v-6H3z"/></svg>','Interligne depuis le centre'],['bas','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 19h18v2H3zM6 4h4v13H6zM14 9h4v8h-4z"/></svg>','Interligne depuis le bas']]);
+origin('lhO',[['haut',hi('top'),'Interligne depuis le haut'],['centre',hi('middle'),'Interligne depuis le centre'],['bas',hi('bottom'),'Interligne depuis le bas']]);
 slider('g-type','ls','Interlettrage',-50,400,1,0,'%');
-origin('lsO',[['gauche','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h2v18H3zM7 6h13v4H7zM7 14h8v4H7z"/></svg>','Interlettrage depuis la gauche'],['centre','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 3h2v3h6v4h-6v4h3v4h-3v3h-2v-3H8v-4h3v-4H5V6h6z"/></svg>','Interlettrage depuis le centre'],['droite','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h2v18h-2zM4 6h13v4H4zM9 14h8v4H9z"/></svg>','Interlettrage depuis la droite']]);
+origin('lsO',[['gauche',hi('left'),'Interlettrage depuis la gauche'],['centre',hi('center'),'Interlettrage depuis le centre'],['droite',hi('alignRight'),'Interlettrage depuis la droite']]);
 slider('g-colI','inkA','Opacité forme',0,1,.01,2);
 slider('g-colB','bgA','Opacité fond',0,1,.01,2);
 let bgWant='photo'; // mode voulu quand on choisit Image ou ASCII avant d'avoir une image
@@ -318,9 +318,9 @@ function colorRow(key,label){const host=$('c-'+key);LBL[key]='Couleur';
  hx.oninput=()=>{const c=parseHex(hx.value);if(c&&hx.value.replace('#','').length===6)set(c)};hx.onchange=commit;hx.onkeydown=e=>{if(e.key==='Enter'){commit();hx.blur()}};hx.onfocus=()=>hx.select();
  const buildSw=()=>{sw.innerHTML='';PALS[key].forEach((c,i)=>{const w=document.createElement('span');w.className='swi';
    const b=document.createElement('button');b.className='sc';b.style.background=c;b.title=c;b.setAttribute('aria-label','Appliquer '+c);b.onclick=()=>set(c);
-   const x=document.createElement('button');x.className='sx';x.textContent='×';x.setAttribute('aria-label','Retirer '+c+' des pastilles');x.onclick=()=>{PALS[key].splice(i,1);savePal();palUI.forEach(f=>f())};
+   const x=document.createElement('button');x.className='sx';x.innerHTML=hi('close');x.setAttribute('aria-label','Retirer '+c+' des pastilles');x.onclick=()=>{PALS[key].splice(i,1);savePal();palUI.forEach(f=>f())};
    w.append(b,x);sw.append(w)});
-  const a=document.createElement('button');a.className='sadd';a.textContent='+';a.title='Ajouter la couleur actuelle aux pastilles';a.setAttribute('aria-label',a.title);a.onclick=()=>{const c=getVal(key);if(!PALS[key].includes(c)){PALS[key].push(c);savePal();palUI.forEach(f=>f())}};sw.append(a)};
+  const a=document.createElement('button');a.className='sadd';a.innerHTML=hi('plus');a.title='Ajouter la couleur actuelle aux pastilles';a.setAttribute('aria-label',a.title);a.onclick=()=>{const c=getVal(key);if(!PALS[key].includes(c)){PALS[key].push(c);savePal();palUI.forEach(f=>f())}};sw.append(a)};
  buildSw();palUI.push(buildSw);
  const sync=()=>{const c=getVal(key);ci.value=c;if(document.activeElement!==hx)hx.value=c};syncers.push(sync);(SY[key]=SY[key]||[]).push(sync)}
 colorRow('ink','Forme');colorRow('bg','Fond');
@@ -354,7 +354,7 @@ function thumbOf(im){const c=document.createElement('canvas');c.width=c.height=9
 function buildLib(){const el=$('lib');el.innerHTML='';
  LIB.forEach(e=>{const d=document.createElement('div');d.className='li';const b=document.createElement('button');b.className=S.shape==='image'&&S.signId===e.id?'on':'';b.title=e.name;b.setAttribute('aria-label','Utiliser '+e.name);
   const im=document.createElement('img');im.src=e.thumb;im.alt='';b.append(im);b.onclick=()=>libUse(e.id);
-  const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Supprimer '+e.name+' de la bibliothèque');x.onclick=()=>libDel(e.id);d.append(b,x);
+  const x=document.createElement('button');x.className='x';x.innerHTML=hi('close');x.setAttribute('aria-label','Supprimer '+e.name+' de la bibliothèque');x.onclick=()=>libDel(e.id);d.append(b,x);
   if(e.kind&&e.kind!=='image'){const k=document.createElement('span');k.className='k';k.textContent=e.kind==='vidéo'?'vid':e.kind==='lottie'?'lottie':'anim';d.append(k)}
   el.append(d)})}
 const libSrc=async e=>LIBSRC[e.id]=LIBSRC[e.id]||await prepSource(e.files.map(f=>new File([f.blob],f.name,{type:f.type})));
@@ -407,7 +407,7 @@ const fmtTC=sec=>{const f=fpsT(),fr=Math.round(sec*f),s=Math.floor(fr/f);return 
 function draw(){render(ctx,cv.width,cv.height,ES(t),t,false,SRC);$('tc').textContent=fmtTC(t*S.dur)+' / '+fmtTC(S.dur);drawTL();
  if(S.keys)for(const k in S.keys)if(isAnim(k)&&SY[k])SY[k].forEach(f=>f());updKB()}
 function loop(now){if(playing&&!busy){let x=(now-t0)/1000/S.dur;if(!TLP.loop&&x>=1){t=1;setPlay(false);draw()}else{t=x%1;allSrc().forEach(s=>s.sync(srcTime(s,t)));draw()}}requestAnimationFrame(loop)}
-const IC_PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',IC_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>';
+const IC_PLAY=hi('play'),IC_PAUSE=hi('pause');
 function setPlay(p){playing=p;$('play').innerHTML=p?IC_PAUSE:IC_PLAY;if(p){if(t>=1)t=0;t0=performance.now()-t*S.dur*1000}else allSrc().forEach(s=>s.pause())}
 $('play').onclick=()=>setPlay(!playing);
 async function goTo(tt){t=cl(tt,0,1);if(playing)setPlay(false);await seekAll(t);draw();syncAll()}
@@ -438,16 +438,15 @@ const saveTLP=()=>{try{localStorage.setItem('ascii-tl',JSON.stringify(TLP))}catc
 const TLX={fg:false,forme:true,fond:false};
 let SEL=[],rows=[];
 const RU=26,RH=28,PX=12,tlc=$('tlc'),tx=tlc.getContext('2d'),tlLeft=$('tlLeft');
-const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 function lay(L){S.layers=S.layers||{};return S.layers[L]=S.layers[L]||{}}
 function buildRows(){rows=[];LAYERS.forEach(([L,name])=>{rows.push({L,name});if(TLX[L])PROPS[L].filter(isAnim).forEach(p=>rows.push({L,p}))});
  tlLeft.innerHTML='<div class="ru"><span style="width:52px">Vis. Solo</span>Calque</div>';const V=vis(S);
  rows.forEach(r=>{const d=document.createElement('div');
   if(r.p){d.className='prop';d.append(kbBtn(r.p,LBL[r.p]));const s=document.createElement('button');s.className='tw';s.title='Sélectionner toutes ses images clés';s.textContent=(r.p==='ink'||r.p==='bg')?'Couleur':LBL[r.p];s.onclick=e=>{const l=S.keys[r.p].map(k=>({p:r.p,k}));SEL=e.shiftKey?SEL.concat(l.filter(a=>!SEL.some(x=>x.k===a.k))):l;easeUI();toolsUI();drawTL()};d.append(s)}
   else{d.className='lay'+(V[r.L]?'':' off');const st=lay(r.L);
-   const e=document.createElement('button');e.className='ib'+(st.off?'':' on');e.innerHTML=EYE;e.title=(st.off?'Afficher ':'Masquer ')+r.name;e.setAttribute('aria-label',e.title);e.setAttribute('aria-pressed',String(!st.off));e.onclick=()=>{st.off=!st.off;buildRows();changed()};
+   const e=document.createElement('button');e.className='ib'+(st.off?'':' on');e.innerHTML=hi(st.off?'viewOff':'view');e.title=(st.off?'Afficher ':'Masquer ')+r.name;e.setAttribute('aria-label',e.title);e.setAttribute('aria-pressed',String(!st.off));e.onclick=()=>{st.off=!st.off;buildRows();changed()};
    const so=document.createElement('button');so.className='ib'+(st.solo?' on':'');so.textContent='S';so.title='Solo '+r.name;so.setAttribute('aria-label',so.title);so.setAttribute('aria-pressed',String(!!st.solo));so.onclick=()=>{st.solo=!st.solo;buildRows();changed()};
-   const tw=document.createElement('button');tw.className='tw'+(TLX[r.L]?' open':'');tw.innerHTML='<i>▶</i>';const nm=document.createElement('span');nm.textContent=r.name;tw.append(nm);
+   const tw=document.createElement('button');tw.className='tw'+(TLX[r.L]?' open':'');tw.innerHTML='<i>'+hi('right')+'</i>';const nm=document.createElement('span');nm.textContent=r.name;tw.append(nm);
    const n=PROPS[r.L].filter(isAnim).length;if(n){const c=document.createElement('small');c.style.cssText='color:var(--mute);font-weight:400';c.textContent=' · '+n;tw.append(c)}
    tw.setAttribute('aria-expanded',String(!!TLX[r.L]));tw.onclick=()=>{TLX[r.L]=!TLX[r.L];buildRows()};d.append(e,so,tw)}
   tlLeft.append(d)});
@@ -545,9 +544,9 @@ function openPop(p,k,cx,cy){const el=$('kpop'),col=COLK.has(p);
  $('kp-ok').onclick=ok;$('kp-x').onclick=closePop;[v,tt].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')ok();if(e.key==='Escape')closePop()});setTimeout(()=>{v.focus();v.select()},0)}
 document.addEventListener('pointerdown',e=>{const k=$('kpop');if(!k.hidden&&!k.contains(e.target))closePop()});
 // barre d'outils de la timeline
-const TI={undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',paste:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6"/>',rev:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',pp:'<path d="M3 17 9 7l6 10 6-10"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const TI={undo:'undo',redo:'redo',copy:'copy',paste:'paste',rev:'reverse',pp:'pingpong',del:'trash'};
 const TOOLS=[['undo','Annuler (⌘Z)',undo,''],['redo','Rétablir (⇧⌘Z)',redo,''],['copy','Copier les images clés (⌘C)',copySel,''],['paste','Coller à la tête de lecture (⌘V)',pasteClip,''],['rev','Inverser le sens des images clés sélectionnées',reverseSel,'Inverser'],['pp','Aller-retour : ajoute la copie inversée à la suite',pingPong,'Aller-retour'],['del','Supprimer (Suppr)',()=>delSel(),'']];
-$('tools').innerHTML=TOOLS.map(([k,l,,txt])=>`<button class="tbtn" data-k="${k}" title="${l}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TI[k]}</svg>${txt}</button>`).join('');
+$('tools').innerHTML=TOOLS.map(([k,l,,txt])=>`<button class="tbtn" data-k="${k}" title="${l}" aria-label="${l}">${hi(TI[k])}${txt}</button>`).join('');
 $('tools').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;TOOLS.find(x=>x[0]===b.dataset.k)[2]()};
 function toolsUI(){const en={undo:HI>0,redo:HI<HIST.length-1,copy:SEL.length>0,paste:!!CLIP,rev:SEL.length>1,pp:SEL.length>1,del:SEL.length>0};$('tools').querySelectorAll('button').forEach(b=>b.disabled=!en[b.dataset.k])}
 let tmT=0;function tlMsg(m){const el=$('tlMsg');el.textContent=m;clearTimeout(tmT);tmT=setTimeout(()=>el.textContent='',2500)}
@@ -612,7 +611,7 @@ function tile(host,name,onSel,onDel,onRename){const d=document.createElement('di
  if(onRename){l.title='Double-clic pour renommer';const edit=()=>{const i=document.createElement('input');i.value=l.textContent;i.setAttribute('aria-label','Nom du fichier');l.textContent='';l.append(i);i.focus();i.select();
    const done=ok=>{const v=i.value.trim();if(ok&&v)onRename(v);l.textContent=ok&&v?v:name};i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')done(true);if(e.key==='Escape')done(false)};i.onblur=()=>done(true)};
   l.ondblclick=edit;b.ondblclick=edit;d.edit=edit}
- if(onDel){const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Supprimer '+name);x.onclick=onDel;d.append(x)}host.append(d);return{b,c,d}}
+ if(onDel){const x=document.createElement('button');x.className='x';x.innerHTML=hi('close');x.setAttribute('aria-label','Supprimer '+name);x.onclick=onDel;d.append(x)}host.append(d);return{b,c,d}}
 let PHID=(()=>{try{return JSON.parse(localStorage.getItem('ascii-preset-hidden')||'[]').map(n=>n==='Trou'?'Vide':n)}catch(e){return[]}})();
 function buildPresets(){pr.innerHTML='';PRESETS.forEach((p,i)=>{p.b=null;if(PHID.includes(p.name))return;const{b,c}=tile(pr,p.name,()=>activate('preset',i),()=>{PHID.push(p.name);try{localStorage.setItem('ascii-preset-hidden',JSON.stringify(PHID))}catch(e){}buildPresets();if(cur.k==='preset'&&cur.i===i)activate('file',0);else markTiles()});p.b=b;p.c=c});
  if(PHID.length){const r=document.createElement('button');r.className='restore';r.textContent='↺ Rétablir les préréglages';r.onclick=()=>{PHID=[];try{localStorage.removeItem('ascii-preset-hidden')}catch(e){}buildPresets();markTiles()};pr.append(r)}
@@ -622,7 +621,7 @@ function presetThumbs(){PRESETS.forEach(p=>p.c&&p.b&&render(p.c.getContext('2d')
 function fileThumb(i){const f=FILES[i];if(f&&f.c)render(f.c.getContext('2d'),272,152,thumbS(evalState(f.s,.15*f.s.dur)),.15,false,f.src)}
 const persistFiles=()=>{try{localStorage.setItem('ascii-files',JSON.stringify(FILES.map(f=>({name:f.name,s:f.s}))))}catch(e){}};
 function buildFiles(){fl.innerHTML='';FILES.forEach((f,i)=>{const{b,c,d}=tile(fl,f.name,()=>activate('file',i),FILES.length>1?()=>delFile(i):null,v=>{f.name=v;persistFiles();markTiles();exUI()});f.b=b;f.c=c;f.d=d;fileThumb(i)});
- const a=document.createElement('button');a.className='add';a.innerHTML='<span><b>+</b>Nouveau<br>fichier</span>';a.title='Garder l\'état actuel dans un nouveau fichier';a.onclick=addFile;fl.append(a);markTiles()}
+ const a=document.createElement('button');a.className='add';a.innerHTML='<span><b>'+hi('plus')+'</b>Nouveau<br>fichier</span>';a.title='Garder l\'état actuel dans un nouveau fichier';a.onclick=addFile;fl.append(a);markTiles()}
 function markTiles(){FILES.forEach((f,i)=>f.b.classList.toggle('on',cur.k==='file'&&cur.i===i));PRESETS.forEach((p,i)=>p.b&&p.b.classList.toggle('on',cur.k==='preset'&&cur.i===i));
  $('hint').textContent=cur.k==='file'?'Tes modifications sont gardées dans « '+FILES[cur.i].name+' » (double-clic sur un nom pour le renommer).':'Exploration de « '+PRESETS[cur.i].name+' » — rien n\'est gardé. Clique + pour en faire un fichier.'}
 function activate(k,i){allSrc().forEach(x=>x.pause());cur={k,i};
