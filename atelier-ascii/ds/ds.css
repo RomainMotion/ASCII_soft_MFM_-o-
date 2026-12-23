@@ -29,6 +29,8 @@ body{font:500 14px/1.4 var(--font-secondary)}
 .ex .lbl,.opts .lbl{font-size:14px;font-weight:700}
 .row,.crow,.frow,.chk{font-size:14px}
 .tc,.val input,.val small,.info,.sum,.prog span,.tl-ease .nums input,.crow input[type=text],.ex input[type=text]{font-family:var(--font-secondary);font-variant-numeric:tabular-nums}
+/* les chiffres de Cabinet Grotesk n'ont pas tous la même largeur : place fixe pour le chrono, calée sur le plus large (00:00 / 00:00) */
+.tc{box-sizing:border-box;flex:none;width:102px;white-space:nowrap}
 
 /* 3. Boutons : Button (sm, 32 px) et IconButton */
 .btn,.tbtn,.seg button,.restore,.menu-p>*{font:500 14px/1.4 var(--font-secondary);transition:background-color .15s,color .15s}
@@ -56,6 +58,10 @@ input[type=text],.ex input[type=text],.ex input[type=number],.frow select,.ex se
 .tl-ease .nums input{padding:6px 2px;font-size:12px}
 input[type=text]:hover,.ex input[type=number]:hover,select:hover,.val:hover{background:var(--neutral-subtle-hov)}
 ::placeholder{color:var(--text-subtlest);opacity:1}
+/* pastille et fichier choisis : bg-neutral-bold-default */
+.sws.fill .sc.on{outline-color:var(--bold)}.tile>button.on{border-color:var(--bold)}
+/* boutons × : 20 px, icône de 12 px */
+.tile .x,.lib .x,.fimg .x{width:20px;height:20px}.tile .x .hi,.lib .x .hi,.fimg .x .hi{width:12px;height:12px}
 input[type=color]{border:0;border-radius:8px;background:var(--neutral-subtle);padding:4px;height:40px}
 #ramp{font-family:"IBM Plex Mono",monospace}
 
@@ -63,7 +69,27 @@ input[type=color]{border:0;border-radius:8px;background:var(--neutral-subtle);pa
 :focus-visible{outline:1px solid var(--accT);outline-offset:0;box-shadow:var(--ring)}
 .val:focus-within{border-color:var(--accT);box-shadow:var(--ring)}
 .val input:focus-visible{outline:0;box-shadow:none}
-input[type=range]:focus-visible{border-radius:999px}
+/* Slider (Figma, « Slider » : default, hovered, focus). --p : position de 0 à 1, posée par app.js.
+   Au survol le bouton passe de 12 à 20 px par une ombre pleine (--sl-grow), pour ne pas décaler la valeur.
+   Variables déclarées avec un type : c'est ce qui permet de les animer. La position, elle, suit la main sans délai. */
+@property --sl-track{syntax:'<color>';inherits:true;initial-value:#e2e8f6}
+@property --sl-fill{syntax:'<color>';inherits:true;initial-value:#9ba4bf}
+@property --sl-thumb{syntax:'<color>';inherits:true;initial-value:#1c2630}
+@property --sl-grow{syntax:'<length>';inherits:true;initial-value:0px}
+@property --sl-r1{syntax:'<length>';inherits:true;initial-value:0px}
+@property --sl-r2{syntax:'<length>';inherits:true;initial-value:0px}
+input[type=range]{--sl-track:var(--neutral);--sl-fill:light-dark(#9ba4bf,#8190a8);--sl-thumb:light-dark(#1c2630,#f2f6fd);
+ --sl-halo:0 0 0 var(--sl-grow) var(--sl-thumb),0 0 0 var(--sl-r1) var(--theme-400),0 0 0 var(--sl-r2) light-dark(var(--theme-200),#632bab);
+ -webkit-appearance:none;appearance:none;width:100%;margin:0;background:none;cursor:pointer;border-radius:999px;
+ transition:--sl-track .15s cubic-bezier(.4,0,.2,1),--sl-fill .15s cubic-bezier(.4,0,.2,1),--sl-thumb .15s cubic-bezier(.4,0,.2,1),--sl-grow .15s cubic-bezier(.4,0,.2,1),--sl-r1 .15s cubic-bezier(.4,0,.2,1),--sl-r2 .15s cubic-bezier(.4,0,.2,1)}
+input[type=range]:is(:hover,:active,:focus-visible):not(:disabled){--sl-track:light-dark(var(--theme-100),#37006f);--sl-fill:var(--theme-400);--sl-thumb:light-dark(#37006f,var(--theme-100));--sl-grow:4px}
+input[type=range]:focus-visible:not(:disabled){outline:none;box-shadow:none;--sl-r1:5px;--sl-r2:8px}
+input[type=range]:disabled{cursor:default}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:linear-gradient(var(--sl-fill) 0 0) 0/calc(6px + var(--p,0)*(100% - 12px)) 100% no-repeat var(--sl-track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border:0;border-radius:50%;background:var(--sl-thumb);box-shadow:var(--sl-halo)}
+input[type=range]::-moz-range-track{height:4px;border-radius:999px;background:var(--sl-track)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:999px;background:var(--sl-fill)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--sl-thumb);box-shadow:var(--sl-halo)}
 .file:focus-within:has(:focus-visible){outline:1px solid var(--accT);box-shadow:var(--ring)}
 
 /* 6. Checkbox */
@@ -87,7 +113,7 @@ input[type=checkbox]:checked::before{content:"";width:14px;height:14px;backgroun
 .tl-left .lay{background:var(--neutral-subtle)}
 .tl-left .ib{border-color:transparent;background:var(--neutral)}
 .tl-left .ib.on{background:var(--sel);border-color:transparent;color:var(--sel-text)}
-.fimg img,.lib .li>button{border-radius:8px}
+.fimg img,.lib .li>button:not(.x){border-radius:8px}
 
 /* 8. Ajustements */
 .orow .seg button{border-radius:999px;min-width:32px;padding:0 6px}

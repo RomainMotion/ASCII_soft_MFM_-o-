@@ -258,7 +258,7 @@ function slider(host,key,label,min,max,step,dec=2,unit='',anim=true){const d=doc
  d.innerHTML=`<span></span><label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}"><span class="val"><input type="text" inputmode="decimal" aria-label="${label}, valeur"><small>${unit}</small></span>`;$(host).append(d);
  if(anim)d.firstChild.replaceWith(kbBtn(key,label));
  const[i,o]=d.querySelectorAll('input'),ui=()=>toUI(key,getVal(key)),put=u=>setVal(key,fixVal(key,fromUI(key,u)));
- const sync=()=>{const v=ui();i.value=v;if(document.activeElement!==o)o.value=v.toFixed(dec)};
+ const sync=()=>{const v=ui();i.value=v;i.style.setProperty('--p',(i.value-min)/(max-min));if(document.activeElement!==o)o.value=v.toFixed(dec)};
  i.oninput=()=>{put(+i.value);changed()};i.ondblclick=()=>{setVal(key,DEF[key]);changed()};
  const commit=()=>{const v=parseFloat(String(o.value).replace(',','.'));if(isFinite(v)){put(v);changed()}o.value=ui().toFixed(dec)};
  o.onchange=commit;o.onkeydown=e=>{if(e.key==='Enter'){commit();o.blur()}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const st=step*(e.shiftKey?10:1)*(e.key==='ArrowUp'?1:-1);put(+(ui()+st).toFixed(4));o.value=ui().toFixed(dec);changed()}};
@@ -582,7 +582,7 @@ const TLMIN=90,tlEl=$('tl'),tlBody=$('tlBody'),tlSize=$('tlSize');
 const tlMax=()=>{const v=document.querySelector('.view');return Math.max(TLMIN,Math.floor(tlBody.offsetHeight+v.offsetHeight-parseFloat(getComputedStyle(v).minHeight)))};
 function applyTL(){const sized=TLP.h>0;tlEl.classList.toggle('closed',!!TLP.hide);tlEl.classList.toggle('sized',sized);
  if(sized&&!TLP.hide){tlEl.style.setProperty('--tl-h',TLMIN+'px');tlEl.style.setProperty('--tl-h',cl(TLP.h,TLMIN,tlMax())+'px')}
- const b=$('tlHideB');b.title=(TLP.hide?'Afficher':'Masquer')+' la timeline (H)';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',String(!TLP.hide));
+ const b=$('tlHideB');b.innerHTML=hi(TLP.hide?'expand':'shrink');b.title=(TLP.hide?'Afficher':'Masquer')+' la timeline (H)';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',String(!TLP.hide));
  tlSize.setAttribute('aria-valuemin',0);tlSize.setAttribute('aria-valuemax',tlMax());tlSize.setAttribute('aria-valuenow',tlBody.offsetHeight)}
 // la sélection est vidée au masquage : Suppr ne doit pas effacer des clés invisibles
 function hideTL(v){if(v&&SEL.length){SEL=[];easeUI();toolsUI();drawTL()}TLP.hide=v;applyTL();saveTLP()}

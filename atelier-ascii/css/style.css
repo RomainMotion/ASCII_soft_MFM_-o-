@@ -53,7 +53,8 @@ button,input,select{font:inherit;color:inherit}
 @media(max-width:1100px){.tl.sized .tl-body{display:block;overflow-y:auto}.tl.sized .tl-ease{overflow:visible}.tl.closed .tl-body{display:none}}
 .tl.closed .tl-body{display:none}
 .tl.closed .tl-head{border-bottom:0}
-.tl.closed #tlHideB svg{transform:rotate(180deg)}
+/* masquer la timeline : toujours en haut à droite du bloc, même quand l'en-tête passe sur plusieurs lignes */
+.tl-head{padding-right:52px}#tlHideB{position:absolute;top:6px;right:8px}
 .tools{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding-left:6px;border-left:1px solid var(--line)}
 .tools .tbtn{width:auto;min-width:36px;padding:0 8px;gap:5px;display:flex;font-size:12px}
 .tools .tbtn:disabled{opacity:.35;cursor:default}
@@ -108,7 +109,7 @@ button,input,select{font:inherit;color:inherit}
 .restore{flex:none;align-self:center;font-size:12px;border:1px dashed var(--line);border-radius:10px;background:none;min-height:40px;padding:4px 10px;cursor:pointer;color:var(--mute)}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:8px}
 .lib .li{position:relative}
-.lib .li>button{width:100%;aspect-ratio:1;border:2px solid var(--line);border-radius:9px;padding:4px;cursor:pointer;background:repeating-conic-gradient(light-dark(#ece6de,#26242a) 0 25%,var(--bg) 0 50%) 0 0/10px 10px;display:block}
+.lib .li>button:not(.x){width:100%;aspect-ratio:1;border:2px solid var(--line);border-radius:9px;padding:4px;cursor:pointer;background:repeating-conic-gradient(light-dark(#ece6de,#26242a) 0 25%,var(--bg) 0 50%) 0 0/10px 10px;display:block}
 .lib .li>button.on{border-color:var(--accT)}
 .lib img{width:100%;height:100%;object-fit:contain;display:block}
 .lib .k{position:absolute;left:3px;bottom:3px;font-size:9px;background:#1b1a1dcc;color:#fff;border-radius:4px;padding:1px 4px;pointer-events:none}
