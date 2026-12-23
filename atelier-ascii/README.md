@@ -83,6 +83,7 @@ docs/           aperçu du README
 | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (téléchargé à l'usage) | 1.31.1 | MIT |
 | [ormbg](https://huggingface.co/onnx-community/ormbg-ONNX) (modèle, téléchargé à l'usage) | | Apache 2.0 |
 | [Hugeicons](https://hugeicons.com) (`@hugeicons/core-free-icons`) | 4.5.1 | MIT |
+| [Cabinet Grotesk](https://www.fontshare.com/fonts/cabinet-grotesk) (chargée depuis Fontshare) | | ITF Free Font License |
 | IBM Plex Mono, Figtree | | SIL OFL 1.1 |
 
 Les textes des licences sont dans `vendor/` et `fonts/`.
