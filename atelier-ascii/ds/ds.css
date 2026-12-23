@@ -23,10 +23,9 @@
 
 /* 2. Textes */
 body{font:500 14px/1.4 var(--font-secondary)}
-.grp h2,.tl-props h3,.tl-ease h3,.kpop h4{font:500 16px/1.1 var(--font-primary);color:var(--text)}
-.grp h2{margin-bottom:12px}
-.grp h2 span{font:500 12px/1.4 var(--font-secondary);color:var(--text-subtle)}
-.bloc h2{font-size:16px;color:var(--text)}
+.tl-props h3,.tl-ease h3,.kpop h4{font:500 16px/1.1 var(--font-primary);color:var(--text)}
+/* titres de section : Text « subheading-small » + text-subtlest */
+.grp h2,.bloc h2{font:500 12px/1.4 var(--font-primary);text-transform:uppercase;color:var(--text-subtlest);margin-bottom:12px}
 .ex .lbl,.opts .lbl{font-size:14px;font-weight:700}
 .row,.crow,.frow,.chk{font-size:14px}
 .tc,.val input,.val small,.info,.sum,.prog span,.tl-ease .nums input,.crow input[type=text],.ex input[type=text]{font-family:var(--font-secondary);font-variant-numeric:tabular-nums}
