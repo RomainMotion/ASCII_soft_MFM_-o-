@@ -8,6 +8,7 @@ Un outil web pour créer des images et des animations ASCII à partir de signes 
 
 - **Signes** : losange, cercle, carré, croix, astérisque, ou un signe importé (image, vidéo, GIF, séquence PNG, Lottie `.json`), gardé dans une bibliothèque.
 - **Réglages** : forme, position, dégradé de densité, caractères, couleurs, fond (BG) et surcouche (FG).
+- **Nuances** : une photo ou une vidéo importée comme signe est dessinée en ASCII avec ses tons, au lieu d'une simple forme.
 - **Séparer le fond** : détoure le sujet d'une image fixe importée (signe, BG ou FG), pour en faire un signe ou placer l'ASCII entre la photo et son sujet.
 - **Timeline** : calques, images clés, courbes d'easing, copier-coller, inversion et aller-retour. Sa hauteur se règle en glissant la poignée du haut (double-clic : hauteur automatique), et elle peut se masquer.
 - **Projets** : tous les fichiers, signes, BG et FG enregistrés dans un seul fichier `.atelier`, à rouvrir sur n'importe quel ordinateur.
