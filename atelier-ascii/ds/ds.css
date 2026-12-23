@@ -1,0 +1,103 @@
+/* Essai du design system Made for Med (@latomate/design-for-med) sur l'atelier ASCII.
+   Le DS est en React + Tailwind ; ici ses valeurs et ses règles sont reprises en CSS simple.
+   Pour revenir au style d'origine : retirer la ligne « ds/ds.css » de index.html. */
+@font-face{font-family:Steradian;font-weight:400;font-display:swap;src:url(fonts/steradian-rg-webfont.woff2) format('woff2')}
+@font-face{font-family:Steradian;font-weight:500;font-display:swap;src:url(fonts/steradian-md-webfont.woff2) format('woff2')}
+@font-face{font-family:'Cabinet Grotesk Variable';font-weight:100 900;font-display:swap;src:url(fonts/cabinetgrotesk.ttf) format('truetype')}
+
+/* 1. Jetons. Clair : couleurs sémantiques du DS. Sombre : le DS n'en définit pas encore,
+      elles sont composées ici avec sa gamme primitive-dark-neutral. Thème : brume de lilas. */
+:root{
+ --font-primary:Steradian,Figtree,system-ui,sans-serif;--font-secondary:'Cabinet Grotesk Variable',Figtree,system-ui,sans-serif;
+ --theme-100:#eae4fa;--theme-200:#dac9ff;--theme-400:#b487ff;--theme-500:#a06ef1;--theme-600:#8d5cdd;
+ --surface:light-dark(#fff,#1f252f);--surface-subtle:light-dark(#f5f8ff,#171c24);
+ --text:light-dark(#1c2630,#f2f6fd);--text-subtle:light-dark(#5f6880,#afbed8);--text-subtlest:light-dark(#858ea8,#8190a8);--text-inverse:light-dark(#fff,#1f252f);--text-disabled:light-dark(#b3bcd8,#5b6980);
+ --neutral:light-dark(#e2e8f6,#384252);--neutral-hov:light-dark(#ced5ea,#48566c);--neutral-subtle:light-dark(#f5f8ff,#2a323f);--neutral-subtle-hov:light-dark(#e2e8f6,#384252);
+ --bold:light-dark(#1c2630,#f2f6fd);--bold-hov:light-dark(#3b4152,#cad6e9);
+ --sel:light-dark(var(--theme-100),#37006f);--sel-hov:light-dark(var(--theme-200),#4d128e);--sel-text:light-dark(var(--theme-600),var(--theme-200));
+ --danger:light-dark(#ffdcd6,#5d0402);--danger-text:light-dark(#94231d,#ffbeb3);
+ --ring:0 0 0 3px light-dark(var(--theme-200),#632bab);
+ /* variables de l'app, branchées sur le DS */
+ --bg:var(--surface-subtle);--panel:var(--surface);--ink:var(--text);--mute:var(--text-subtle);--line:var(--neutral);--chip:var(--neutral-subtle);
+ --acc:var(--theme-600);--accT:light-dark(var(--theme-600),var(--theme-400))}
+
+/* 2. Textes */
+body{font:500 14px/1.4 var(--font-secondary)}
+.grp h2,.tl-props h3,.tl-ease h3,.kpop h4{font:500 16px/1.1 var(--font-primary);color:var(--text)}
+.grp h2{margin-bottom:12px}
+.grp h2 span{font:500 12px/1.4 var(--font-secondary);color:var(--text-subtle)}
+.bloc h2{font-size:16px;color:var(--text)}
+.ex .lbl,.opts .lbl{font-size:14px;font-weight:700}
+.row,.crow,.frow,.chk{font-size:14px}
+.tc,.val input,.val small,.info,.sum,.prog span,.tl-ease .nums input,.crow input[type=text],.ex input[type=text]{font-family:var(--font-secondary);font-variant-numeric:tabular-nums}
+
+/* 3. Boutons : Button (sm, 32 px) et IconButton */
+.btn,.tbtn,.seg button,.restore,.menu-p>*{font:500 14px/1.4 var(--font-secondary);transition:background-color .15s,color .15s}
+.btn,.bloc .btn,.seg button,.bloc .seg button:not(.on),.tbtn,.restore,.tl-ease .ez button{border:1px solid transparent;border-radius:999px;background:var(--neutral);color:var(--text)}
+.btn,.seg button{min-height:32px;padding:4px 16px;justify-content:center}
+.btn:hover,.bloc .btn:hover,.bloc .seg button:not(.on):hover,.tbtn:not(:disabled):hover,.restore:hover,.tl-ease .ez button:hover{background:var(--neutral-hov)}
+.seg button{min-width:32px;padding:4px 12px}
+.seg button.on,.bloc .seg button.on,.tl-ease .ez button.on{background:var(--sel);border-color:transparent;color:var(--sel-text)}
+.seg button.on:hover{background:var(--sel-hov)}
+#g-shape button{width:40px;height:40px;padding:0}
+.tbtn{width:32px;height:32px}.menu .tbtn{width:40px;height:40px}
+.tools .tbtn{min-width:32px;padding:0 8px}
+.tools .tbtn:disabled{opacity:1;background:transparent;color:var(--text-disabled)}
+.tl-ease .ez button{font:500 12px/1.2 var(--font-secondary);min-height:28px}
+.tbtn.pri,.btn.pri,.render{background:var(--bold);border-color:transparent;color:var(--text-inverse)}
+.tbtn.pri:not(:disabled):hover,.btn.pri:hover,.render:not(:disabled):hover{background:var(--bold-hov)}
+.render{min-height:40px;border-radius:999px;font:500 14px/1.4 var(--font-secondary)}
+.render:disabled{opacity:1;background:var(--neutral);color:var(--text-disabled)}
+
+/* 4. Champs : Input et Select */
+input[type=text],input[type=number],.ex input[type=number],.ex input[type=text],select,.tl-props select,.frow select,.ex select,.val,.tl-ease .nums input{border:1px solid transparent;border-radius:8px;background:var(--neutral-subtle);color:var(--text)}
+input[type=text],.ex input[type=text],.ex input[type=number],.frow select,.ex select,.tl-props select{min-height:40px;font-size:14px;font-weight:500;padding:0 12px}
+.val input,.tl-ease .nums input{min-height:0}
+.val{overflow:hidden}.val input[type=text]{background:none;border:0;padding:6px 4px;font-size:14px}
+.tl-ease .nums input{padding:6px 2px;font-size:12px}
+input[type=text]:hover,.ex input[type=number]:hover,select:hover,.val:hover{background:var(--neutral-subtle-hov)}
+::placeholder{color:var(--text-subtlest);opacity:1}
+input[type=color]{border:0;border-radius:8px;background:var(--neutral-subtle);padding:4px;height:40px}
+#ramp{font-family:"IBM Plex Mono",monospace}
+
+/* 5. Focus : liseré + halo du thème */
+:focus-visible{outline:1px solid var(--accT);outline-offset:0;box-shadow:var(--ring)}
+.val:focus-within{border-color:var(--accT);box-shadow:var(--ring)}
+.val input:focus-visible{outline:0;box-shadow:none}
+input[type=range]:focus-visible{border-radius:999px}
+.file:focus-within:has(:focus-visible){outline:1px solid var(--accT);box-shadow:var(--ring)}
+
+/* 6. Checkbox */
+input[type=checkbox]{appearance:none;flex:none;width:16px;height:16px;margin:0;border-radius:4px;background:var(--neutral);display:grid;place-items:center;cursor:pointer}
+input[type=checkbox]:hover{background:var(--neutral-hov)}
+input[type=checkbox]:checked{background:var(--bold)}
+input[type=checkbox]:checked::before{content:"";width:14px;height:14px;background:var(--text-inverse);-webkit-mask:url(icons/tick-02.svg) center/contain no-repeat;mask:url(icons/tick-02.svg) center/contain no-repeat}
+
+/* 7. Surfaces */
+.side{background:var(--surface-subtle);border-color:var(--line)}
+.bloc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.tl{border-radius:16px}.tl-body{border-radius:0 0 16px 16px}
+.view{border-radius:16px;background:repeating-conic-gradient(light-dark(#e2e8f6,#242b36) 0 25%,transparent 0 50%) 0 0/18px 18px}
+.menu-p,.tl-props,.kpop{border-radius:12px;box-shadow:0 8px 32px light-dark(#1c263024,#0008)}
+.menu-p>*{border-radius:6px}.menu-p>:hover,.menu-p>:focus-within,.menu-p>:focus-visible{background:var(--neutral-subtle)}
+.pill{border:0;border-radius:999px;background:var(--neutral);padding:4px}
+.pill button{min-height:32px;border-radius:999px;font:500 14px/1.2 var(--font-secondary);color:var(--text-subtle)}
+.pill button.on{background:var(--surface);color:var(--text);box-shadow:none}
+.tile>button{border-radius:12px}.add{border-width:1px;border-radius:12px}
+.tile .lb{border-radius:6px;font-weight:500}
+.tl-left .lay{background:var(--neutral-subtle)}
+.tl-left .ib{border-color:transparent;background:var(--neutral)}
+.tl-left .ib.on{background:var(--sel);border-color:transparent;color:var(--sel-text)}
+.fimg img,.lib .li>button{border-radius:8px}
+
+/* 8. Icônes du DS, posées en masque sur les SVG existants */
+#menuB svg,#tlPropsB svg,#tlHideB svg,.tools [data-k=undo] svg,.tools [data-k=redo] svg,.tools [data-k=copy] svg,.tools [data-k=rev] svg,.tools [data-k=del] svg{background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat;width:20px;height:20px}
+#menuB svg>*,#tlPropsB svg>*,#tlHideB svg>*,.tools [data-k=undo] svg>*,.tools [data-k=redo] svg>*,.tools [data-k=copy] svg>*,.tools [data-k=rev] svg>*,.tools [data-k=del] svg>*{display:none}
+#menuB{--ico:url(icons/menu-01.svg)}#tlPropsB{--ico:url(icons/settings-01.svg)}#tlHideB{--ico:url(icons/arrow-down-01.svg)}
+.tools [data-k=undo],.tools [data-k=redo]{--ico:url(icons/undo.svg)}.tools [data-k=redo] svg{transform:scaleX(-1)}
+.tools [data-k=copy]{--ico:url(icons/copy.svg)}.tools [data-k=rev]{--ico:url(icons/arrow-left-right.svg)}.tools [data-k=del]{--ico:url(icons/delete-02.svg)}
+
+/* 9. Ajustements */
+.orow .seg button{border-radius:999px;min-width:32px;padding:0 6px}
+#e-fmt{border-radius:20px}#e-fmt button{padding:2px 4px;font-size:12px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--text-subtle) 50%),linear-gradient(-45deg,transparent 50%,var(--text-subtle) 50%)!important;background-position:right 17px center,right 12px center!important;background-size:5px 5px!important;background-repeat:no-repeat!important;padding-right:32px!important}
