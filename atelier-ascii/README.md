@@ -6,12 +6,13 @@ Un outil web pour créer des images et des animations ASCII à partir de signes 
 
 ## Fonctions
 
-- **Signes** : losange, cercle, carré, croix, astérisque. Les signes importés avec une version précédente restent utilisables dans la bibliothèque.
-- **Réglages** : forme, position, dégradé de densité, caractères et couleurs.
+- **Bibliothèque de formes** : losange, cercle, carré, astérisque, triangle, gribouillis, étoile, fleur. Les formes importées avec une version précédente restent utilisables.
+- **Animations** cumulables, en boucle parfaite : balayage, rotation, respiration, morph, apparition, scintillement, onde, kaléidoscope, tunnel, glitch, stroboscope.
+- **Réglages** : forme, position, dégradé de densité, caractères (interligne et interlettrage, avec leur origine) et couleurs. L'opacité de la forme agit sur la densité : elle fait descendre dans la rampe de caractères.
 - **Fond** : une image importée (ou glissée sur la scène), une couleur de la palette, ou la transparence. L'image peut aussi être convertie en ASCII.
 - **Sujet** : à l'import d'une image fixe, le sujet est séparé du fond et le motif ASCII s'intercale entre les deux. Son opacité, son échelle et sa position se règlent dans « Options ».
 - **Timeline** : calques, images clés, courbes d'easing, copier-coller, inversion et aller-retour. Sa hauteur se règle en glissant la poignée du haut (double-clic : hauteur automatique), et elle peut se masquer.
-- **Projets** : tous les fichiers, signes, images et sujets enregistrés dans un seul fichier `.atelier`, à rouvrir sur n'importe quel ordinateur.
+- **Projets** : tous les fichiers, formes, images et sujets enregistrés dans un seul fichier `.atelier`, à rouvrir sur n'importe quel ordinateur.
 - **Exports** en 1080p ou 4K : MP4, WebM, WebP animé, séquence PNG (.zip), image PNG et texte.
 
 ## Lancer l'atelier
